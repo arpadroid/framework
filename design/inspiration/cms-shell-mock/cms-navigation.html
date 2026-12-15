@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.menu-preview { display: flex; align-items: flex-start; gap: 28px; padding: 16px 20px 20px; overflow-x: auto; }
+.menu-preview__logo { flex: none; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); }
+.menu-preview__item { flex: none; line-height: 24px; }
+.menu-preview__item b { font-weight: 500; }
+.menu-preview__item.is-selected b { color: var(--accent); }
+.menu-preview__item ul { margin-top: 6px; padding-left: 10px; border-left: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
+.menu-preview__item li.is-selected { color: var(--accent); }
+.tree { padding-bottom: 8px; }
+.node { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 16px 0 calc(20px + var(--depth) * 28px); border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.node:hover { background: var(--surface-2); }
+.node[aria-pressed='true'] { background: var(--accent-soft); }
+.node > svg { width: 16px; height: 16px; color: var(--ink-3); }
+.node b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node.is-hidden b { color: var(--ink-3); text-decoration: line-through; }
+.node small { flex: 1; min-width: 0; color: var(--ink-3); font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.form { display: grid; gap: 16px; }
+.moves { display: flex; gap: 6px; }
+.moves .btn { flex: 1; padding: 0; }
+.savebar { position: sticky; bottom: 20px; z-index: 4; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin-inline: auto; padding: 6px 6px 6px 16px; border-radius: 14px; background: rgba(29, 29, 31, .92); color: #fff; box-shadow: var(--shadow-pop); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.savebar b { margin-right: 8px; font-weight: 500; }
+.savebar button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: #fff; font-weight: 500; cursor: pointer; }
+.savebar button:hover { background: rgba(255, 255, 255, .14); }
+.savebar button.is-primary { background: #fff; color: var(--ink); font-weight: 600; }
+.savebar :focus-visible { outline-color: #fff; }
+#menus .is-dirty::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: #ff9f0a; vertical-align: middle; }
+</style>
+</head>
+<body data-page="navigation">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Navigation</h1>
+			<p>Menus are content too: reorder, nest and hide links without a deploy</p>
+		</div>
+		<div class="seg" role="group" aria-label="Menu" id="menus">
+			<button type="button" aria-pressed="true" data-menu="main">Main menu</button>
+			<button type="button" aria-pressed="false" data-menu="footer">Footer</button>
+		</div>
+		<button class="btn btn--primary" type="button" id="add"><svg><use href="#i-plus"/></svg>Add link</button>
+	</header>
+
+	<section class="card" aria-label="Menu preview">
+		<div class="card__head"><h2>Preview <small>what visitors get</small></h2></div>
+		<div class="menu-preview" id="preview"></div>
+	</section>
+
+	<div class="grid split">
+		<section class="card" aria-label="Menu structure">
+			<div class="card__head"><h2 id="count"></h2></div>
+			<ul class="tree" id="tree"></ul>
+		</section>
+
+		<aside class="card" aria-label="Selected link" id="detail">
+			<div class="card__head"><h2>Link</h2><button class="btn btn--sm btn--quiet btn--danger" type="button" id="remove">Remove</button></div>
+			<div class="card__body form">
+				<label class="field"><span class="field__label">Label</span><input class="input" id="f-label" type="text" autocomplete="off"></label>
+				<label class="field"><span class="field__label">Links to</span><input class="input mono" id="f-path" type="text" autocomplete="off"><span class="field__hint">A path on this site, or a full address for another site.</span></label>
+				<label class="opt"><input class="switch" id="f-visible" type="checkbox">Show in the menu</label>
+				<div class="field">
+					<span class="field__label">Position</span>
+					<div class="moves">
+						<button class="btn" type="button" data-move="up" aria-label="Move up"><svg><use href="#i-arrow-u"/></svg></button>
+						<button class="btn" type="button" data-move="down" aria-label="Move down"><svg><use href="#i-arrow-d"/></svg></button>
+						<button class="btn" type="button" data-move="outdent" aria-label="Move out one level"><svg><use href="#i-outdent"/></svg></button>
+						<button class="btn" type="button" data-move="indent" aria-label="Nest under the link above"><svg><use href="#i-indent"/></svg></button>
+					</div>
+					<span class="field__hint">Menus go two levels deep.</span>
+				</div>
+			</div>
+		</aside>
+	</div>
+
+	<div class="savebar" id="savebar" hidden>
+		<b id="savebar-label">Unsaved changes</b>
+		<button type="button" id="discard">Discard</button>
+		<button class="is-primary" type="button" id="save">Save menu</button>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const MENUS = {
+		main: [['Home', '/', 0], ['About', '/about', 0], ['Our story', '/about/story', 1], ['Team', '/about/team', 1], ['Services', '/services', 0], ['Exhibitions', '/exhibitions', 1], ['Private views', '/services/private-views', 1], ['Group visits', '/services/group-visits', 1], ['Blog', '/articles', 0], ['Contact', '/contact', 0], ['FAQ', '/faq', 0]],
+		footer: [['Visit', '/visit', 0], ['Opening hours', '/visit/hours', 1], ['Getting here', '/visit/directions', 1], ['Newsletter', '/newsletter', 0], ['Press', '/press', 0], ['Instagram', 'https://social.example.com/pagelogo', 0]]
+	};
+	const NAMES = { main: 'Main menu', footer: 'Footer' };
+	let uid = 0;
+	const build = (rows) => rows.map((r) => ({ id: ++uid, label: r[0], path: r[1], depth: r[2], visible: true }));
+	const copy = (rows) => rows.map((r) => Object.assign({}, r));
+	/* saved = what is live; working = the edits in progress, kept per menu so switching menus never loses them */
+	const saved = { main: build(MENUS.main), footer: build(MENUS.footer) };
+	const working = { main: copy(saved.main), footer: copy(saved.footer) };
+	const isDirty = (name) => JSON.stringify(working[name]) !== JSON.stringify(saved[name]);
+	let menu = 'main';
+	let items = working[menu];
+	let selected = items[1].id;
+	function replace(rows) { working[menu] = rows; items = rows; }
+
+	const tree = document.getElementById('tree');
+	const fields = { label: document.getElementById('f-label'), path: document.getElementById('f-path'), visible: document.getElementById('f-visible') };
+	const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+	const external = (item) => /^https?:/.test(item.path);
+	const at = () => items.findIndex((x) => x.id === selected);
+
+	/* Tree helpers on a flat list with depths */
+	const end = (i) => { let j = i + 1; while (j < items.length && items[j].depth > items[i].depth) j++; return j; };
+	const prev = (i) => { for (let j = i - 1; j >= 0; j--) { if (items[j].depth < items[i].depth) return -1; if (items[j].depth === items[i].depth) return j; } return -1; };
+	const next = (i) => { const j = end(i); return j < items.length && items[j].depth === items[i].depth ? j : -1; };
+	const can = {
+		up: (i) => prev(i) >= 0,
+		down: (i) => next(i) >= 0,
+		indent: (i) => items[i].depth === 0 && i > 0 && end(i) === i + 1,
+		outdent: (i) => items[i].depth === 1
+	};
+	const moves = {
+		up(i) { const target = prev(i); const chunk = items.splice(i, end(i) - i); items.splice(target, 0, ...chunk); },
+		down(i) { const target = end(next(i)); const chunk = items.splice(i, end(i) - i); items.splice(target - chunk.length, 0, ...chunk); },
+		indent(i) { items[i].depth = 1; },
+		outdent(i) { let parent = i; while (items[parent].depth > 0) parent--; const target = end(parent); const item = items.splice(i, 1)[0]; item.depth = 0; items.splice(target - 1, 0, item); }
+	};
+
+	function render(syncForm) {
+		const i = at();
+		const item = items[i];
+		document.getElementById('count').innerHTML = `${NAMES[menu]} <small>${items.length} links</small>`;
+		document.getElementById('savebar-label').textContent = `Unsaved changes to the ${NAMES[menu].toLowerCase()}`;
+		document.querySelectorAll('#menus button').forEach((button) => {
+			button.classList.toggle('is-dirty', isDirty(button.dataset.menu));
+			button.title = isDirty(button.dataset.menu) ? 'Unsaved changes' : '';
+		});
+		tree.innerHTML = items.map((x) => `<li><button class="node${x.visible ? '' : ' is-hidden'}" type="button" style="--depth:${x.depth}" aria-pressed="${x.id === selected}" data-id="${x.id}">${icon(external(x) ? 'external' : 'doc')}<b>${esc(x.label) || 'Untitled'}</b>${x.visible ? '' : '<span class="chip chip--plain">Hidden</span>'}<small class="mono">${esc(x.path)}</small></button></li>`).join('') || '<li class="empty"><h3>This menu is empty</h3><p>Add a link to get started.</p></li>';
+
+		/* Preview: top-level links in a row, their children underneath; hidden links (and everything under them) are left out */
+		let html = '<span class="menu-preview__logo">Page logo</span>';
+		items.forEach((x, index) => {
+			if (x.depth !== 0 || !x.visible) return;
+			const children = items.slice(index + 1, end(index)).filter((c) => c.visible);
+			html += `<div class="menu-preview__item${x.id === selected ? ' is-selected' : ''}"><b>${esc(x.label) || 'Untitled'}</b>${children.length ? `<ul>${children.map((c) => `<li${c.id === selected ? ' class="is-selected"' : ''}>${esc(c.label) || 'Untitled'}</li>`).join('')}</ul>` : ''}</div>`;
+		});
+		document.getElementById('preview').innerHTML = html;
+
+		document.getElementById('detail').hidden = !item;
+		document.getElementById('savebar').hidden = !isDirty(menu);
+		if (!item) return;
+		if (syncForm) { fields.label.value = item.label; fields.path.value = item.path; fields.visible.checked = item.visible; }
+		document.querySelectorAll('[data-move]').forEach((button) => { button.disabled = !can[button.dataset.move](i); });
+	}
+
+	tree.addEventListener('click', (e) => {
+		const button = e.target.closest('.node');
+		if (!button) return;
+		selected = Number(button.dataset.id);
+		render(true);
+		tree.querySelector('[aria-pressed="true"]').focus();
+	});
+	fields.label.addEventListener('input', () => { items[at()].label = fields.label.value; render(); });
+	fields.path.addEventListener('input', () => { items[at()].path = fields.path.value; render(); });
+	fields.visible.addEventListener('change', () => { items[at()].visible = fields.visible.checked; render(); });
+	document.querySelector('.moves').addEventListener('click', (e) => {
+		const button = e.target.closest('[data-move]');
+		if (!button) return;
+		moves[button.dataset.move](at());
+		render();
+		const fallback = document.querySelector('[data-move]:not(:disabled)');
+		if (button.disabled && fallback) fallback.focus();
+	});
+	document.getElementById('add').addEventListener('click', () => {
+		const item = { id: ++uid, label: 'New link', path: '/', depth: 0, visible: true };
+		items.push(item);
+		selected = item.id;
+		render(true);
+		fields.label.focus();
+		fields.label.select();
+	});
+	document.getElementById('remove').addEventListener('click', () => {
+		const i = at();
+		const before = copy(items);
+		const was = selected;
+		const name = menu;
+		const removed = items.splice(i, end(i) - i);
+		selected = (items[Math.min(i, items.length - 1)] || {}).id;
+		render(true);
+		cmsToast(removed.length > 1 ? `Removed “${removed[0].label}” and ${removed.length - 1} links under it` : `Removed “${removed[0].label}”`, {
+			action: 'Undo',
+			onAction: () => { working[name] = before; if (menu === name) { items = before; selected = was; } render(true); }
+		});
+	});
+	document.getElementById('discard').addEventListener('click', () => {
+		replace(copy(saved[menu]));
+		if (at() < 0) selected = (items[0] || {}).id;
+		render(true);
+	});
+	document.getElementById('save').addEventListener('click', () => {
+		saved[menu] = copy(items);
+		render();
+		cmsToast(`${NAMES[menu]} saved`);
+	});
+	document.getElementById('menus').addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (!button || button.dataset.menu === menu) return;
+		menu = button.dataset.menu;
+		items = working[menu];
+		selected = (items[0] || {}).id;
+		render(true);
+	});
+	render(true);
+})();
+</script>
+</body>
+</html>

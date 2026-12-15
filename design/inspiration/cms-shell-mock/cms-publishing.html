@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publishing - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.cal__dow { padding: 8px 10px; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+.cal__day { min-height: 104px; padding: 6px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.cal__day:nth-child(7n + 1) { border-left: 0; }
+.cal__day.is-out { background: var(--surface-2); }
+.cal__day.is-out .cal__num { color: var(--ink-3); }
+.cal__num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cal__day.is-today .cal__num { background: var(--accent); color: #fff; font-weight: 600; }
+.ev { display: block; margin-top: 3px; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev--release { background: var(--purple-soft); color: var(--purple); }
+.ev--unpublish { background: var(--orange-soft); color: var(--orange); }
+.ev--done { background: var(--fill); color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.release { display: grid; gap: 12px; padding: 0 20px 20px; }
+.release__meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+</style>
+</head>
+<body data-page="publishing">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Publishing</h1>
+			<p>7 scheduled changes · next today at 16:00</p>
+		</div>
+		<div class="seg" role="group" aria-label="View">
+			<button type="button" aria-pressed="true">Calendar</button>
+			<button type="button" aria-pressed="false">List</button>
+		</div>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-plus"/></svg>New release</button>
+	</header>
+
+	<div class="grid split">
+		<section class="card">
+			<div class="card__head">
+				<h2>December 2026</h2>
+				<button class="btn btn--sm" type="button">Today</button>
+				<button class="icon-btn" type="button" aria-label="Previous month"><svg><use href="#i-chev-l"/></svg></button>
+				<button class="icon-btn" type="button" aria-label="Next month"><svg><use href="#i-chev-r"/></svg></button>
+			</div>
+			<div class="cal" id="cal">
+				<span class="cal__dow">Mon</span><span class="cal__dow">Tue</span><span class="cal__dow">Wed</span><span class="cal__dow">Thu</span><span class="cal__dow">Fri</span><span class="cal__dow">Sat</span><span class="cal__dow">Sun</span>
+			</div>
+			<div class="legend">
+				<span class="chip chip--blue">Publish</span><span class="chip chip--purple">Release</span><span class="chip chip--orange">Unpublish</span><span class="chip">Done</span>
+			</div>
+		</section>
+
+		<div class="stack">
+			<section class="card">
+				<div class="card__head"><h2>Winter exhibition</h2><span class="chip chip--purple">Release</span><a class="btn btn--sm btn--quiet" href="cms-release.html">Open</a></div>
+				<div class="release">
+					<div>
+						<p class="release__meta"><span>10 of 12 entries ready</span><span class="muted">Thu 17 Dec, 09:00</span></p>
+						<span class="bar"><i style="width:83%"></i></span>
+					</div>
+					<p class="field__label">Blocking this release</p>
+				</div>
+				<ul>
+					<li class="row"><span class="tile"><svg><use href="#i-doc"/></svg></span><div class="row__main"><p class="row__title">Pale Blue Dot</p><p class="row__meta">Still a draft</p></div><a class="btn btn--sm" href="cms-editor.html">Open</a></li>
+					<li class="row"><span class="tile tile--purple"><svg><use href="#i-globe"/></svg></span><div class="row__main"><p class="row__title">Ines Marlow</p><p class="row__meta">Spanish translation missing</p></div><a class="btn btn--sm" href="cms-localization.html">Open</a></li>
+				</ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Recently published</h2></div>
+				<ul>
+					<li class="row"><span class="tile tile--green"><svg><use href="#i-check"/></svg></span><div class="row__main"><p class="row__title">Newsletter landing</p><p class="row__meta">Thu 10 Dec, 09:00 · live in 41 s</p></div></li>
+					<li class="row"><span class="tile tile--green"><svg><use href="#i-check"/></svg></span><div class="row__main"><p class="row__title">Artist profile: Ines Marlow</p><p class="row__meta">Tue 8 Dec, 12:00 · live in 38 s</p></div></li>
+					<li class="row"><span class="tile tile--red"><svg><use href="#i-alert"/></svg></span><div class="row__main"><p class="row__title">Deploy hook failed</p><p class="row__meta">Today, 09:42 · retried 3 times</p></div><a class="btn btn--sm" href="cms-integrations.html">View log</a></li>
+				</ul>
+			</section>
+		</div>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const EVENTS = {
+		'2026-12-03': [['done', 'Winter exhibition teaser']],
+		'2026-12-08': [['done', 'Artist profile: Ines Marlow']],
+		'2026-12-10': [['done', 'Newsletter landing']],
+		'2026-12-14': [['publish', '16:00 Holiday opening hours']],
+		'2026-12-17': [['release', '09:00 Winter exhibition · 12'], ['publish', '09:00 Pale Blue Dot']],
+		'2026-12-18': [['unpublish', '12:00 Autumn programme']],
+		'2026-12-21': [['publish', '10:00 Members’ evening']],
+		'2026-12-24': [['publish', '08:00 Holiday closure banner']],
+		'2027-01-02': [['unpublish', '08:00 Holiday closure banner']]
+	};
+	const cal = document.getElementById('cal');
+	const pad = (n) => String(n).padStart(2, '0');
+	for (let i = 0; i < 35; i++) {
+		const date = new Date(2026, 10, 30 + i);
+		const key = date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+		const cell = document.createElement('div');
+		cell.className = 'cal__day' + (date.getMonth() === 11 ? '' : ' is-out') + (key === '2026-12-14' ? ' is-today' : '');
+		cell.innerHTML = '<span class="cal__num">' + date.getDate() + '</span>' + (EVENTS[key] || []).map((e) => '<a class="ev ev--' + e[0] + '" href="cms-editor.html" title="' + e[1] + '">' + e[1] + '</a>').join('');
+		cal.append(cell);
+	}
+})();
+</script>
+</body>
+</html>

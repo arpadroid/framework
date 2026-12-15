@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History · Pale Blue Dot - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.history { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.vers { padding-bottom: 8px; }
+.ver { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px 10px 20px; border: 0; background: none; text-align: left; cursor: pointer; }
+.ver::before { content: ''; position: absolute; top: 0; bottom: 0; left: 32.5px; width: 1px; background: var(--line-2); }
+.vers li:first-child .ver::before { top: 50%; }
+.vers li:last-child .ver::before { bottom: 50%; }
+.ver .avatar { position: relative; }
+.ver:hover { background: var(--surface-2); }
+.ver[aria-pressed='true'] { background: var(--accent-soft); }
+.ver b { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ver small { display: block; color: var(--ink-3); font-size: 12px; }
+.change { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 20px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.change__label { display: grid; gap: 6px; align-content: start; justify-items: start; font-weight: 600; }
+.change__body { font-size: 15px; line-height: 1.6; }
+.change__body p + p { margin-top: .6em; }
+.change__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.change__col { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.change__col::before { content: attr(data-side); display: block; margin-bottom: 4px; color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 1.4; }
+#diff[data-view='inline'] .change__split, #diff[data-view='split'] .change__inline { display: none; }
+.tagdiff { display: flex; flex-wrap: wrap; gap: 6px; }
+.tagdiff > * { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+.tagdiff span { background: var(--fill); }
+.imgdiff { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.imgdiff figure { display: grid; gap: 6px; font-size: 13px; }
+.imgdiff i { display: block; width: 168px; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; }
+.imgdiff svg { color: var(--ink-3); }
+.same { padding: 14px 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+.diff__foot { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-top: 1px solid var(--line); }
+.diff__foot p { margin-right: auto; }
+@media (max-width: 1180px) { .history { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .change, .change__split { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="content" data-crumbs="Content > Articles > Pale Blue Dot > History">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Pale Blue Dot <span class="chip">Draft</span></h1>
+			<p>Article · 6 versions</p>
+		</div>
+		<a class="btn" href="cms-preview.html"><svg><use href="#i-eye"/></svg>Preview</a>
+		<button class="btn btn--primary" type="button">Publish<svg><use href="#i-chev"/></svg></button>
+	</header>
+
+	<nav class="tabs" aria-label="Entry sections">
+		<a class="tab" href="cms-editor.html">Content</a>
+		<a class="tab" href="#">SEO</a>
+		<a class="tab" href="#">Translations <span>2</span></a>
+		<a class="tab" href="cms-history.html" aria-current="page">History</a>
+	</nav>
+
+	<div class="history">
+		<section class="card" aria-label="Versions">
+			<div class="card__head"><h2>Versions</h2></div>
+			<ol class="vers" id="versions"></ol>
+		</section>
+
+		<section class="card" id="diff" data-view="inline" aria-live="polite">
+			<div class="card__head">
+				<h2 id="diff-title"></h2>
+				<div class="seg" role="group" aria-label="Diff layout">
+					<button type="button" aria-pressed="true" data-view="inline">Inline</button>
+					<button type="button" aria-pressed="false" data-view="split">Side by side</button>
+				</div>
+			</div>
+			<div id="changes"></div>
+			<div class="diff__foot">
+				<p class="muted small">Restoring keeps today’s draft as a new version, so nothing is lost.</p>
+				<button class="btn" type="button" id="restore"><svg><use href="#i-undo"/></svg><span></span></button>
+			</div>
+		</section>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+/* Every diff on this page is computed from the version data below: pick any version to compare it with the current draft. */
+(function () {
+	const FIELDS = [['title', 'Title', 'text'], ['slug', 'Slug', 'text'], ['image', 'Hero image', 'image'], ['tags', 'Tags', 'tags'], ['body', 'Body', 'text'], ['seo', 'SEO description', 'text']];
+	const STEPS = [
+		[1, 'av-a', 'AV', 'Alex Vega', '7 Dec, 14:20', '', { title: 'Pale Blue Dot (working title)', slug: 'pale-blue-dot-working-title', image: null, tags: [], body: ['Look at that dot.'], seo: '' }],
+		[2, 'av-a', 'AV', 'Alex Vega', '8 Dec, 11:05', '', { title: 'Pale Blue Dot', slug: 'pale-blue-dot' }],
+		[3, 'av-b', 'SO', 'Sam Ortiz', '9 Dec, 17:30', '', { body: ['Look at that dot. That’s here. That’s home.', 'The Earth is a small stage in a huge cosmic arena.'] }],
+		[4, 'av-b', 'SO', 'Sam Ortiz', '10 Dec, 09:00', 'First full draft', { image: { name: 'earth-from-orbit.jpg', art: 'art-orbit' }, tags: ['Space'] }],
+		[5, 'av-a', 'AV', 'Alex Vega', 'Today, 08:15', '', { image: { name: 'carina-nebula.jpg', art: 'art-nebula' }, tags: ['Space', 'Science'] }],
+		[6, 'av-a', 'AV', 'Alex Vega', 'Today, 10:42', '', { body: ['Look again at that dot. That’s here. That’s home. That’s us.', 'The Earth is a very small stage in a vast cosmic arena.'], seo: 'A short reflection on a photograph of Earth taken from the edge of the solar system.' }]
+	];
+	let state = {};
+	const versions = STEPS.map((s) => { state = Object.assign({}, state, s[6]); return { n: s[0], av: s[1], initials: s[2], who: s[3], when: s[4], name: s[5], data: state }; });
+	const current = versions[versions.length - 1];
+
+	const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const isEmpty = (v) => !v || v.length === 0;
+	const differs = (a, b, key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]);
+
+	/* Word-level diff (longest common subsequence) */
+	function words(a, b) {
+		const x = a ? a.split(' ') : [];
+		const y = b ? b.split(' ') : [];
+		const t = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+		for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+		const out = [];
+		const push = (type, word) => { const last = out[out.length - 1]; if (last && last[0] === type) last[1] += ' ' + word; else out.push([type, word]); };
+		let i = 0;
+		let j = 0;
+		while (i < x.length || j < y.length) {
+			if (i < x.length && j < y.length && x[i] === y[j]) { push('same', x[i]); i++; j++; }
+			else if (j >= y.length || (i < x.length && t[i + 1][j] >= t[i][j + 1])) { push('del', x[i]); i++; }
+			else { push('ins', y[j]); j++; }
+		}
+		return out;
+	}
+	const mark = (ops, hide) => ops.filter((o) => o[0] !== hide).map((o) => (o[0] === 'same' ? esc(o[1]) : `<${o[0]}>${esc(o[1])}</${o[0]}>`)).join(' ');
+
+	/* Returns the inline, before and after markup for one field */
+	function render(type, a, b) {
+		if (type === 'image') {
+			const figure = (img, tag) => (img ? `<figure><i class="${img.art}"></i><figcaption><${tag}>${esc(img.name)}</${tag}></figcaption></figure>` : '');
+			const before = figure(a, 'del');
+			const after = figure(b, 'ins');
+			return { inline: `<div class="imgdiff">${before}${before && after ? '<svg aria-hidden="true"><use href="#i-arrow-r"/></svg>' : ''}${after}</div>`, before, after };
+		}
+		if (type === 'tags') {
+			const all = a.concat(b.filter((tag) => !a.includes(tag)));
+			const row = (hide) => {
+				const tags = all.map((tag) => { const kind = !b.includes(tag) ? 'del' : !a.includes(tag) ? 'ins' : 'span'; return kind === hide ? '' : `<${kind}>${esc(tag)}</${kind}>`; }).join('');
+				return tags && `<div class="tagdiff">${tags}</div>`;
+			};
+			return { inline: row(), before: row('ins'), after: row('del') };
+		}
+		const x = [].concat(a).filter(Boolean);
+		const y = [].concat(b).filter(Boolean);
+		const rows = Array.from({ length: Math.max(x.length, y.length) }, (_, i) => words(x[i] || '', y[i] || ''));
+		const text = (hide) => rows.map((ops) => mark(ops, hide)).filter(Boolean).map((p) => `<p>${p}</p>`).join('');
+		return { inline: text(), before: text('ins'), after: text('del') };
+	}
+
+	const list = document.getElementById('versions');
+	const diff = document.getElementById('diff');
+	const changes = document.getElementById('changes');
+	const restore = document.getElementById('restore');
+	const none = '<p class="muted">Empty</p>';
+
+	list.innerHTML = versions.slice().reverse().map((v) => {
+		const prev = versions[versions.indexOf(v) - 1];
+		const what = prev ? FIELDS.filter((f) => differs(prev.data, v.data, f[0])).map((f) => f[1]).join(', ') : 'Entry created';
+		const chip = v === current ? '<span class="chip chip--plain chip--blue">Current</span>' : v.name ? `<span class="chip chip--plain chip--purple">${v.name}</span>` : '';
+		return `<li><button class="ver" type="button" aria-pressed="false" data-n="${v.n}"><span class="avatar ${v.av}">${v.initials}</span><span><b>Version ${v.n} ${chip}</b><small>${v.who} · ${v.when}</small><small>${what}</small></span></button></li>`;
+	}).join('');
+
+	function show(n) {
+		const v = versions.find((x) => x.n === n);
+		list.querySelectorAll('.ver').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+		document.getElementById('diff-title').innerHTML = `Version ${n} <small>${v === current ? 'current draft' : 'compared with the current draft'}</small>`;
+		restore.querySelector('span').textContent = `Restore version ${n}`;
+		restore.disabled = v === current;
+		if (v === current) {
+			changes.innerHTML = '<div class="empty"><span class="empty__icon"><svg aria-hidden="true"><use href="#i-history"/></svg></span><h3>This is the current draft</h3><p>Pick an earlier version to see what has changed since.</p></div>';
+			return;
+		}
+		const changed = FIELDS.filter((f) => differs(v.data, current.data, f[0]));
+		const same = FIELDS.filter((f) => !changed.includes(f)).map((f) => f[1]);
+		changes.innerHTML = changed.map((f) => {
+			const a = v.data[f[0]];
+			const b = current.data[f[0]];
+			const out = render(f[2], a, b);
+			const chip = isEmpty(a) ? '<span class="chip chip--plain chip--green">Added</span>' : isEmpty(b) ? '<span class="chip chip--plain chip--red">Removed</span>' : '<span class="chip chip--plain chip--orange">Changed</span>';
+			return `<div class="change"><div class="change__label">${f[1]}${chip}</div><div class="change__body"><div class="change__inline">${out.inline}</div><div class="change__split"><div class="change__col" data-side="Version ${n}">${out.before || none}</div><div class="change__col" data-side="Current draft">${out.after || none}</div></div></div></div>`;
+		}).join('') + (same.length ? `<p class="same">Unchanged: ${same.join(', ')}</p>` : '');
+	}
+
+	list.addEventListener('click', (e) => { const button = e.target.closest('.ver'); if (button) show(Number(button.dataset.n)); });
+	diff.querySelector('.seg').addEventListener('click', (e) => { const button = e.target.closest('button'); if (button) diff.dataset.view = button.dataset.view; });
+	show(4);
+})();
+</script>
+</body>
+</html>

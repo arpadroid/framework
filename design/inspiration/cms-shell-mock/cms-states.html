@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI states - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.state { display: flex; flex-direction: column; }
+.state__label { padding: 12px 20px; border-bottom: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+.state__label b { color: var(--ink); font-weight: 600; }
+.state__body { display: grid; flex: 1; gap: 12px; align-content: center; padding: 20px; }
+.state__body--flush { padding: 0; }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.status svg { width: 16px; height: 16px; }
+.status--ok svg { color: var(--green); }
+.status--off svg { color: var(--orange); }
+.upload { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.upload .bar { grid-column: 2 / -1; }
+.upload .thumb { grid-row: span 2; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.skel-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.skel-row:first-child { border-top: 0; }
+.skel-row div { flex: 1; }
+</style>
+</head>
+<body data-page="states">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>UI states</h1>
+			<p>The screens between the screens: nothing yet, loading, gone wrong, done</p>
+		</div>
+	</header>
+
+	<div class="section"><h2>Empty</h2><p class="muted">Say why it is empty and offer the next step</p></div>
+	<div class="grid cols-2">
+		<section class="card state">
+			<p class="state__label"><b>First use</b> · nothing has been created yet</p>
+			<div class="empty">
+				<span class="empty__icon empty__icon--blue"><svg><use href="#i-doc"/></svg></span>
+				<h3>No articles yet</h3>
+				<p>Articles are the long reads on your site. Write the first one, or bring in what you already have.</p>
+				<div class="empty__actions"><a class="btn btn--primary" href="cms-editor.html"><svg><use href="#i-plus"/></svg>New article</a><button class="btn" type="button"><svg><use href="#i-upload"/></svg>Import</button></div>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>No results</b> · a search or filter matched nothing</p>
+			<div class="empty">
+				<span class="empty__icon"><svg><use href="#i-search"/></svg></span>
+				<h3>No entries match “nebulla”</h3>
+				<p>Check the spelling, or clear the Status filter to search all 138 entries.</p>
+				<div class="empty__actions"><button class="btn" type="button">Clear filters</button></div>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>All done</b> · empty because the work is finished</p>
+			<div class="empty">
+				<span class="empty__icon empty__icon--green"><svg><use href="#i-check"/></svg></span>
+				<h3>You’re all caught up</h3>
+				<p>New review requests, mentions and failed deliveries will show up here.</p>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>No access</b> · the content exists but this person cannot use it</p>
+			<div class="empty">
+				<span class="empty__icon"><svg><use href="#i-lock"/></svg></span>
+				<h3>Only admins can change content models</h3>
+				<p>You can still view them. Mina Kato is the admin of this workspace.</p>
+				<div class="empty__actions"><button class="btn" type="button" data-toast="Request sent to Mina Kato">Ask for access</button></div>
+			</div>
+		</section>
+	</div>
+
+	<div class="section"><h2>Loading</h2><p class="muted">Keep the layout still and show how far along it is</p></div>
+	<div class="grid cols-2">
+		<section class="card state">
+			<p class="state__label"><b>Skeleton</b> · the shape of what is coming, for loads over about a second</p>
+			<div class="state__body state__body--flush" aria-busy="true" aria-label="Loading entries">
+				<div class="skel-row"><span class="skel skel--thumb"></span><div><span class="skel" style="width:46%"></span><span class="skel" style="width:28%"></span></div><span class="skel" style="width:64px"></span></div>
+				<div class="skel-row"><span class="skel skel--thumb"></span><div><span class="skel" style="width:62%"></span><span class="skel" style="width:34%"></span></div><span class="skel" style="width:64px"></span></div>
+				<div class="skel-row"><span class="skel skel--thumb"></span><div><span class="skel" style="width:38%"></span><span class="skel" style="width:24%"></span></div><span class="skel" style="width:64px"></span></div>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Progress</b> · a known amount of work, with a way out</p>
+			<div class="state__body">
+				<div class="upload"><span class="thumb art-2"></span><b>winter-teaser.mp4</b><span class="muted small">11.5 of 18 MB</span><span class="bar"><i style="width:64%"></i></span></div>
+				<div class="upload"><span class="thumb art-3"></span><b>gallery-entrance.jpg</b><span class="muted small">Waiting</span><span class="bar"><i style="width:0"></i></span></div>
+				<div class="buttons"><button class="btn btn--sm" type="button">Cancel upload</button></div>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Busy button</b> · the action is running and cannot be pressed twice</p>
+			<div class="state__body">
+				<div class="buttons">
+					<button class="btn btn--primary" type="button" id="busy">Publish</button>
+					<button class="btn" type="button" disabled><span class="spin"></span>Saving</button>
+				</div>
+				<p class="muted small">Press Publish: it locks for two seconds, then confirms.</p>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Save status</b> · always visible, never a pop-up</p>
+			<div class="state__body">
+				<span class="status"><span class="spin"></span>Saving</span>
+				<span class="status status--ok"><svg><use href="#i-check"/></svg>Saved 12 seconds ago</span>
+				<span class="status status--off"><svg><use href="#i-alert"/></svg>Offline · changes are kept on this device</span>
+			</div>
+		</section>
+	</div>
+
+	<div class="section"><h2>Errors and warnings</h2><p class="muted">What happened, what it means, what to do</p></div>
+	<div class="grid cols-2">
+		<section class="card state">
+			<p class="state__label"><b>Banners</b> · something about the whole page</p>
+			<div class="state__body">
+				<div class="banner banner--red"><svg><use href="#i-alert"/></svg><div class="banner__main"><b>Couldn’t save your changes</b><p>The connection dropped. Your edits are safe on this device.</p></div><button class="btn btn--sm" type="button">Retry</button></div>
+				<div class="banner banner--orange"><svg><use href="#i-users"/></svg><div class="banner__main"><b>Sam Ortiz is editing this entry too</b><p>You both keep your changes. Fields Sam is in are locked for you.</p></div></div>
+				<div class="banner banner--blue"><svg><use href="#i-info"/></svg><div class="banner__main"><b>This entry has a newer published version</b><p>Mina Kato published changes 4 minutes ago.</p></div><button class="btn btn--sm" type="button">Load</button></div>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Field errors</b> · next to the field, in words</p>
+			<div class="state__body">
+				<label class="field">
+					<span class="field__label">Slug</span>
+					<input class="input input--error" type="text" value="Pale Blue Dot" aria-invalid="true" aria-describedby="slug-error">
+					<span class="field__error" id="slug-error"><svg><use href="#i-alert"/></svg>Use lowercase letters, numbers and hyphens, like pale-blue-dot.</span>
+				</label>
+				<label class="field">
+					<span class="field__label">SEO description <span>171 / 160</span></span>
+					<textarea class="input input--error" rows="3" aria-invalid="true" aria-describedby="seo-error">A short reflection on a photograph of Earth taken from the edge of the solar system, and on what that distance does to the borders and certainties people defend.</textarea>
+					<span class="field__error" id="seo-error"><svg><use href="#i-alert"/></svg>11 characters too long. Search engines cut it off at 160.</span>
+				</label>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Page failed</b> · nothing could be shown</p>
+			<div class="empty">
+				<span class="empty__icon"><svg><use href="#i-alert"/></svg></span>
+				<h3>This entry didn’t load</h3>
+				<p>The server took too long to answer. Nothing was lost.</p>
+				<div class="empty__actions"><button class="btn btn--primary" type="button"><svg><use href="#i-refresh"/></svg>Try again</button><a class="btn" href="cms-content.html">Back to Content</a></div>
+				<p class="mono muted" style="margin-top:8px">Reference 7f3a-21c9</p>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Not found</b> · the link is old or the entry was deleted</p>
+			<div class="empty">
+				<span class="empty__icon"><svg><use href="#i-trash"/></svg></span>
+				<h3>“Autumn programme 2025” was deleted</h3>
+				<p>Mina Kato moved it to the bin on 2 Dec. It stays there for 30 days.</p>
+				<div class="empty__actions"><button class="btn" type="button" data-toast="“Autumn programme 2025” restored as a draft"><svg><use href="#i-undo"/></svg>Restore</button><a class="btn" href="cms-content.html">Back to Content</a></div>
+			</div>
+		</section>
+	</div>
+
+	<div class="section"><h2>Feedback and confirmation</h2><p class="muted">Quiet for routine actions, a full stop for the ones that cannot be undone</p></div>
+	<div class="grid cols-2">
+		<section class="card state">
+			<p class="state__label"><b>Toasts</b> · confirm, offer Undo, then leave</p>
+			<div class="state__body">
+				<div class="buttons">
+					<button class="btn" type="button" data-toast="Entry saved">Saved</button>
+					<button class="btn" type="button" data-toast="“Visitor FAQ” moved to the bin" data-undo>With Undo</button>
+					<button class="btn" type="button" data-toast="Couldn’t publish “Pale Blue Dot”" data-error>Error</button>
+				</div>
+				<p class="muted small">They appear bottom right, stack, and clear themselves after five seconds.</p>
+			</div>
+		</section>
+		<section class="card state">
+			<p class="state__label"><b>Confirmation</b> · only when something is lost, and it says what</p>
+			<div class="state__body">
+				<div class="buttons"><button class="btn btn--danger" type="button" id="open-confirm"><svg><use href="#i-trash"/></svg>Delete “Ines Marlow”</button></div>
+				<p class="muted small">Routine deletes use a toast with Undo instead. This entry is linked from other entries, so it asks.</p>
+			</div>
+		</section>
+	</div>
+</div>
+</main>
+
+<dialog class="dialog" id="confirm" aria-labelledby="confirm-title">
+	<form method="dialog">
+		<div class="dialog__body">
+			<h2 id="confirm-title">Delete “Ines Marlow”?</h2>
+			<p>This artist is linked from 9 artworks and the Winter exhibition release. Those links will be removed, and the release will have 11 entries.</p>
+			<p>The entry stays in the bin for 30 days.</p>
+		</div>
+		<div class="dialog__foot">
+			<button class="btn" value="cancel">Keep entry</button>
+			<button class="btn btn--destructive" value="delete">Delete entry</button>
+		</div>
+	</form>
+</dialog>
+
+<script src="cms.js"></script>
+<script>
+(function () {
+	document.querySelectorAll('[data-toast]').forEach((button) => button.addEventListener('click', () => {
+		const options = {};
+		if ('undo' in button.dataset) Object.assign(options, { action: 'Undo', onAction: () => cmsToast('“Visitor FAQ” restored') });
+		if ('error' in button.dataset) options.tone = 'error';
+		cmsToast(button.dataset.toast, options);
+	}));
+
+	const busy = document.getElementById('busy');
+	busy.addEventListener('click', () => {
+		busy.disabled = true;
+		busy.innerHTML = '<span class="spin"></span>Publishing';
+		setTimeout(() => { busy.disabled = false; busy.textContent = 'Publish'; cmsToast('“Pale Blue Dot” published'); }, 2000);
+	});
+
+	const dialog = document.getElementById('confirm');
+	document.getElementById('open-confirm').addEventListener('click', () => dialog.showModal());
+	dialog.addEventListener('close', () => { if (dialog.returnValue === 'delete') cmsToast('“Ines Marlow” moved to the bin', { action: 'Undo', onAction: () => cmsToast('“Ines Marlow” restored') }); });
+})();
+</script>
+</body>
+</html>

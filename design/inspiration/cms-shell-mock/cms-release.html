@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter exhibition - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.ready { display: grid; gap: 12px; }
+.ready__value { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ready__value small { color: var(--ink-3); font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.checks { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.checks li { display: flex; gap: 8px; }
+.checks svg { width: 16px; height: 16px; margin-top: 1px; color: var(--green); }
+.checks .warn svg { color: var(--orange); }
+.checks .stop svg { color: var(--red); }
+.steps { counter-reset: step; display: grid; gap: 12px; }
+.steps li { display: flex; gap: 12px; counter-increment: step; }
+.steps li::before { content: counter(step); display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.reason { display: flex; align-items: center; gap: 6px; color: var(--red); font-weight: 500; }
+.reason svg { width: 16px; height: 16px; }
+.ok { display: flex; align-items: center; gap: 6px; color: var(--green); font-weight: 500; }
+.ok svg { width: 16px; height: 16px; }
+.left-out { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.left-out li { display: flex; justify-content: space-between; gap: 12px; }
+.left-out li + li { margin-top: 6px; }
+</style>
+</head>
+<body data-page="publishing" data-crumbs="Publishing > Releases > Winter exhibition">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Winter exhibition <span class="chip chip--purple" id="state">Release</span></h1>
+			<p id="when">Publishes Thu 17 Dec at 09:00 · owned by Mina Kato</p>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-cal"/></svg>Reschedule</button>
+		<button class="btn btn--primary" type="button" id="publish">Publish now</button>
+	</header>
+
+	<div class="banner banner--orange">
+		<svg aria-hidden="true"><use href="#i-alert"/></svg>
+		<div class="banner__main"><b>The production deploy hook is failing</b><p>The release will still publish on time, but the site will not rebuild until the hook recovers.</p></div>
+		<a class="btn btn--sm" href="cms-integrations.html">View deliveries</a>
+	</div>
+
+	<div class="grid split">
+		<section class="card">
+			<div class="toolbar">
+				<div class="seg" role="group" aria-label="Show" id="show">
+					<button type="button" aria-pressed="true" data-show="all">All 12</button>
+					<button type="button" aria-pressed="false" data-show="blocking">Blocking 2</button>
+				</div>
+				<div class="toolbar__end"><button class="btn btn--sm" type="button"><svg><use href="#i-plus"/></svg>Add entries</button></div>
+			</div>
+			<div class="table-wrap">
+				<table class="table">
+					<thead><tr><th>Entry</th><th>Type</th><th>Change</th><th>Locales</th><th>Ready</th></tr></thead>
+					<tbody id="entries"></tbody>
+				</table>
+			</div>
+		</section>
+
+		<aside class="stack" aria-label="Release details">
+			<section class="card card--pad ready">
+				<p class="ready__value"><span id="ready-count">10</span> of 12 <small id="ready-label">ready</small></p>
+				<span class="bar"><i style="width:83%"></i></span>
+				<ul class="checks" aria-label="Release checks">
+					<li><svg><use href="#i-check"/></svg>10 entries are approved</li>
+					<li class="stop"><svg><use href="#i-x"/></svg>1 entry is still a draft</li>
+					<li class="stop"><svg><use href="#i-x"/></svg>1 required Spanish translation is missing</li>
+					<li class="warn"><svg><use href="#i-alert"/></svg>2 images have no alt text</li>
+					<li><svg><use href="#i-check"/></svg>No links point at unpublished entries</li>
+				</ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>At 09:00 on Thursday</h2></div>
+				<ol class="card__body steps">
+					<li>8 new entries go live and 4 are updated, all at the same moment.</li>
+					<li>Cached pages that use them are refreshed.</li>
+					<li>The production deploy hook runs.</li>
+					<li>Everyone who worked on the release is told it is live.</li>
+				</ol>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>History</h2></div>
+				<ul>
+					<li class="row"><span class="avatar av-a">AV</span><div class="row__main"><p>Alex Vega added <b>Pale Blue Dot</b></p><p class="row__meta">10 Dec</p></div></li>
+					<li class="row"><span class="avatar av-c">MK</span><div class="row__main"><p>Mina Kato scheduled the release</p><p class="row__meta">9 Dec</p></div></li>
+					<li class="row"><span class="avatar av-c">MK</span><div class="row__main"><p>Mina Kato created the release</p><p class="row__meta">1 Dec</p></div></li>
+				</ul>
+			</section>
+		</aside>
+	</div>
+</div>
+</main>
+
+<dialog class="dialog" id="confirm" aria-labelledby="confirm-title">
+	<form method="dialog">
+		<div class="dialog__body">
+			<h2 id="confirm-title">Publish 10 entries now?</h2>
+			<p>They go live straight away, two days ahead of schedule. Two entries are not ready and will be left out:</p>
+			<ul class="left-out">
+				<li><b>Pale Blue Dot</b><span class="muted">Still a draft</span></li>
+				<li><b>Ines Marlow</b><span class="muted">Spanish missing</span></li>
+			</ul>
+			<label class="opt"><input class="check" type="checkbox" checked>Keep those two scheduled for Thu 17 Dec, 09:00</label>
+		</div>
+		<div class="dialog__foot">
+			<button class="btn" value="cancel">Cancel</button>
+			<button class="btn btn--primary" value="publish">Publish 10 entries</button>
+		</div>
+	</form>
+</dialog>
+
+<script src="cms.js"></script>
+<script>
+(function () {
+	const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+	/* [title, type, icon, change, locales (EN ES FR: o = complete, p = partial, m = missing), blocking reason, link] */
+	const ENTRIES = [
+		['Winter exhibition', 'Exhibition', 'cal', 'New', 'ooo'],
+		['Pale Blue Dot', 'Article', 'doc', 'New', 'opm', 'Still a draft', 'cms-editor.html'],
+		['Ines Marlow', 'Artist', 'users', 'Update', 'omo', 'Spanish missing', 'cms-localization.html'],
+		['Tomas Brandt', 'Artist', 'users', 'New', 'oom'],
+		['Light Studies No. 1', 'Artwork', 'image', 'New', 'ooo'],
+		['Light Studies No. 2', 'Artwork', 'image', 'New', 'ooo'],
+		['Light Studies No. 3', 'Artwork', 'image', 'New', 'ooo'],
+		['Light Studies No. 4', 'Artwork', 'image', 'Update', 'ooo'],
+		['Opening night', 'Article', 'doc', 'New', 'oom'],
+		['Winter exhibition press release', 'Article', 'doc', 'New', 'oom'],
+		['Home', 'Page', 'layout', 'Update', 'ooo'],
+		['Visit', 'Page', 'layout', 'Update', 'ooo']
+	];
+	const LOC = { o: ['', 'complete'], p: [' loc--partial', 'partly translated'], m: [' loc--missing', 'not translated'] };
+	const body = document.getElementById('entries');
+	const dialog = document.getElementById('confirm');
+	const publish = document.getElementById('publish');
+	let show = 'all';
+	let published = false;
+
+	function render() {
+		body.innerHTML = ENTRIES.filter((e) => show === 'all' || e[5]).map((e) => {
+			const locales = ['EN', 'ES', 'FR'].map((code, i) => `<span class="loc${LOC[e[4][i]][0]}" title="${code} ${LOC[e[4][i]][1]}">${code}</span>`).join('');
+			const ready = e[5]
+				? `<span class="cell-title"><span class="reason">${icon('x')}${e[5]}</span><a class="btn btn--sm" href="${e[6]}">Open</a></span>`
+				: `<span class="ok">${icon('check')}${published ? 'Published' : 'Ready'}</span>`;
+			return `<tr><td><span class="cell-title"><span class="tile">${icon(e[2])}</span><b>${e[0]}</b></span></td><td>${e[1]}</td><td><span class="chip chip--plain${e[3] === 'New' ? ' chip--green' : ' chip--blue'}">${e[3]}</span></td><td><span class="locales">${locales}</span></td><td>${ready}</td></tr>`;
+		}).join('');
+	}
+
+	document.getElementById('show').addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (button) { show = button.dataset.show; render(); }
+	});
+	publish.addEventListener('click', () => dialog.showModal());
+	dialog.addEventListener('close', () => {
+		if (dialog.returnValue !== 'publish') return;
+		const keep = dialog.querySelector('.check').checked;
+		published = true;
+		publish.disabled = true;
+		document.getElementById('state').className = 'chip chip--orange';
+		document.getElementById('state').textContent = 'Partly published';
+		document.getElementById('ready-label').textContent = 'published';
+		document.getElementById('when').textContent = keep ? '10 entries published just now · 2 still scheduled for Thu 17 Dec at 09:00' : '10 entries published just now · 2 left unscheduled';
+		render();
+		cmsToast('10 entries published');
+	});
+	render();
+})();
+</script>
+</body>
+</html>

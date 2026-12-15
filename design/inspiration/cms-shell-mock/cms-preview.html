@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview · Pale Blue Dot - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.page { max-width: none; }
+.preview { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; }
+.seg svg { width: 16px; height: 16px; }
+.browser { overflow: hidden; }
+.browser__bar { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.browser__dots { display: flex; gap: 6px; }
+.browser__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
+.browser__url { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--fill); color: var(--ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.browser__url svg { width: 13px; height: 13px; color: var(--ink-3); }
+.browser__size { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage { display: flex; justify-content: center; padding: 16px; background: #e8e8ed; }
+.frame { flex: none; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 16px 40px -16px rgba(0, 0, 0, .3); overflow: hidden; }
+
+/* The page being previewed */
+.site { font-size: 16px; line-height: 1.6; }
+.site__head { display: flex; align-items: center; gap: 32px; height: 64px; padding: 0 40px; border-bottom: 1px solid var(--line); }
+.site__logo { font-size: 20px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); }
+.site__nav { display: flex; gap: 24px; color: var(--ink-2); font-size: 15px; }
+.site__menu { display: none; margin-left: auto; color: var(--ink-2); }
+.site__main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; max-width: 1120px; margin: 0 auto; padding: 48px 40px 64px; }
+.site__article { display: grid; gap: 28px; align-content: start; }
+.site__title { font-size: 48px; line-height: 1.08; font-weight: 700; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.site__hero { aspect-ratio: 16 / 9; border-radius: 16px; }
+.site__tags { display: flex; gap: 8px; }
+.site__tags span { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+.site__body p { color: var(--ink-2); font-size: 19px; }
+.site__body p + p { margin-top: 1em; }
+.site__aside h2 { margin-bottom: 16px; color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.site__cards { display: grid; gap: 24px; }
+.site__card i { display: block; aspect-ratio: 16 / 9; margin-bottom: 10px; border-radius: 12px; }
+.site__card b { display: block; font-size: 17px; line-height: 1.3; letter-spacing: -.01em; }
+.site__card small { color: var(--ink-3); font-size: 13px; }
+[data-device='tablet'] .site__main, [data-device='phone'] .site__main { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+[data-device='tablet'] .site__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-device='phone'] .site__head { height: 56px; padding: 0 20px; }
+[data-device='phone'] .site__nav { display: none; }
+[data-device='phone'] .site__menu { display: block; }
+[data-device='phone'] .site__main { padding: 28px 20px 48px; }
+[data-device='phone'] .site__title { font-size: 34px; }
+[data-device='phone'] .site__body p { font-size: 17px; }
+
+/* Selectable blocks */
+.blk { position: relative; border-radius: 8px; outline: 2px solid transparent; outline-offset: 6px; cursor: pointer; transition: outline-color .12s; }
+.blk:hover { outline-color: rgba(0, 102, 204, .35); }
+.blk.is-selected { outline-color: var(--accent); }
+.blk.is-selected::before { content: attr(data-label); position: absolute; top: -8px; left: -8px; z-index: 1; padding: 2px 8px; border-radius: 6px 6px 0 0; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: 0; transform: translateY(-100%); }
+
+.outline button { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 16px 0 20px; border: 0; border-top: 1px solid var(--line); background: none; font-weight: 500; text-align: left; cursor: pointer; }
+.outline button svg { color: var(--ink-3); }
+.outline button:hover { background: var(--surface-2); }
+.outline button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.outline button[aria-pressed='true'] svg { color: var(--accent); }
+.outline li:last-child button { border-radius: 0 0 15px 15px; }
+.panel { display: grid; gap: 12px; }
+.panel__img { aspect-ratio: 16 / 9; border-radius: 10px; }
+.panel__tags { display: flex; gap: 6px; }
+.ref { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+@media (max-width: 1180px) { .preview { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="content" data-crumbs="Content > Articles > Pale Blue Dot > Preview">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Pale Blue Dot <span class="chip">Draft</span></h1>
+			<p>Live preview · edits show as you type and nothing is published</p>
+		</div>
+		<div class="seg" role="group" aria-label="Device" id="devices">
+			<button type="button" aria-pressed="true" data-device="desktop"><svg><use href="#i-desktop"/></svg>Desktop</button>
+			<button type="button" aria-pressed="false" data-device="tablet"><svg><use href="#i-tablet"/></svg>Tablet</button>
+			<button type="button" aria-pressed="false" data-device="phone"><svg><use href="#i-phone"/></svg>Phone</button>
+		</div>
+		<button class="btn" type="button" id="share"><svg><use href="#i-link"/></svg>Copy preview link</button>
+		<a class="btn" href="cms-editor.html"><svg><use href="#i-pen"/></svg>Editor</a>
+	</header>
+
+	<div class="preview">
+		<section class="card browser" aria-label="Page preview">
+			<div class="browser__bar">
+				<span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+				<span class="browser__url"><svg><use href="#i-lock"/></svg>example.com/articles/pale-blue-dot?preview=draft</span>
+				<span class="browser__size" id="size"></span>
+			</div>
+			<div class="stage" id="stage">
+				<div class="frame site" id="frame" data-device="desktop">
+					<div class="site__head">
+						<span class="site__logo">Page logo</span>
+						<span class="site__nav"><span>Home</span><span>About</span><span>Services</span><span>Blog</span><span>Contact</span><span>FAQ</span></span>
+						<svg class="site__menu" aria-hidden="true"><use href="#i-menu"/></svg>
+					</div>
+					<div class="site__main">
+						<div class="site__article">
+							<div class="blk is-selected" data-block="title" data-label="Title"><p class="site__title" id="p-title">Pale Blue Dot</p></div>
+							<div class="blk" data-block="hero" data-label="Hero image"><div class="site__hero art-nebula" role="img" aria-label="Clouds of red and blue gas crossed by a dense field of stars"></div></div>
+							<div class="blk" data-block="tags" data-label="Tags"><div class="site__tags"><span>Space</span><span>Science</span></div></div>
+							<div class="blk" data-block="body" data-label="Body"><div class="site__body" id="p-body"></div></div>
+						</div>
+						<div class="site__aside blk" data-block="related" data-label="Related entries">
+							<h2>Related</h2>
+							<div class="site__cards">
+								<div class="site__card"><i class="art-orbit"></i><b>No Conflict in Outer Space</b><small>Article</small></div>
+								<div class="site__card"><i class="art-5"></i><b>About Spaceflight</b><small>Article</small></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<aside class="stack" aria-label="Blocks and fields">
+			<section class="card">
+				<div class="card__head"><h2>Blocks</h2><span class="muted small">Click the page or pick one</span></div>
+				<ul class="outline" id="outline"></ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2 id="panel-title">Title</h2><a class="btn btn--sm btn--quiet" href="cms-editor.html">Open in editor</a></div>
+				<div class="card__body">
+					<div class="panel" data-panel="title">
+						<label class="field">
+							<span class="field__label">Title <span id="title-count"></span></span>
+							<input class="input" id="f-title" type="text" value="Pale Blue Dot" maxlength="60">
+						</label>
+						<p class="field__hint">Type here and watch the page update.</p>
+					</div>
+					<div class="panel" data-panel="hero" hidden>
+						<div class="panel__img art-nebula"></div>
+						<p><b>carina-nebula.jpg</b> <span class="muted small">2400 × 1350</span></p>
+						<a class="btn btn--block" href="cms-asset.html">Edit focal point and crops</a>
+					</div>
+					<div class="panel" data-panel="tags" hidden>
+						<div class="panel__tags"><span class="chip chip--plain chip--blue">Space</span><span class="chip chip--plain chip--blue">Science</span></div>
+						<p class="field__hint">Tags are edited in the editor.</p>
+					</div>
+					<div class="panel" data-panel="body" hidden>
+						<label class="field">
+							<span class="field__label">Body <span id="body-count"></span></span>
+							<textarea class="input" id="f-body" rows="9">Look again at that dot. That’s here. That’s home. That’s us.
+
+The Earth is a very small stage in a vast cosmic arena.</textarea>
+						</label>
+						<p class="field__hint">Leave an empty line to start a new paragraph.</p>
+					</div>
+					<div class="panel" data-panel="related" hidden>
+						<div class="ref"><span class="thumb art-orbit"></span><div class="row__main"><p class="row__title">No Conflict in Outer Space</p><p class="row__meta">Article · Published</p></div></div>
+						<div class="ref"><span class="thumb art-5"></span><div class="row__main"><p class="row__title">About Spaceflight</p><p class="row__meta">Article · In review</p></div></div>
+						<p class="field__hint">“About Spaceflight” is not published yet, so visitors will not see it.</p>
+					</div>
+				</div>
+			</section>
+		</aside>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const BLOCKS = [['title', 'Title', 'text'], ['hero', 'Hero image', 'image'], ['tags', 'Tags', 'hash'], ['body', 'Body', 'list'], ['related', 'Related entries', 'link']];
+	const WIDTHS = { desktop: 1280, tablet: 768, phone: 390 };
+	const stage = document.getElementById('stage');
+	const frame = document.getElementById('frame');
+	const outline = document.getElementById('outline');
+	let device = 'desktop';
+
+	/* Render the page at the real device width and scale it down to fit the pane */
+	function fit() {
+		const width = WIDTHS[device];
+		const zoom = Math.min(1, (stage.clientWidth - 32) / width);
+		frame.dataset.device = device;
+		frame.style.width = width + 'px';
+		frame.style.zoom = zoom;
+		document.getElementById('size').textContent = width + ' px · ' + Math.round(zoom * 100) + '%';
+	}
+	document.getElementById('devices').addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (button) { device = button.dataset.device; fit(); }
+	});
+	new ResizeObserver(fit).observe(stage);
+
+	outline.innerHTML = BLOCKS.map((b) => `<li><button type="button" aria-pressed="false" data-block="${b[0]}"><svg aria-hidden="true"><use href="#i-${b[2]}"/></svg>${b[1]}</button></li>`).join('');
+	function select(id) {
+		outline.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.block === id)));
+		frame.querySelectorAll('.blk').forEach((el) => el.classList.toggle('is-selected', el.dataset.block === id));
+		document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== id; });
+		document.getElementById('panel-title').textContent = BLOCKS.find((b) => b[0] === id)[1];
+	}
+	outline.addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (!button) return;
+		select(button.dataset.block);
+		frame.querySelector(`[data-block="${button.dataset.block}"]`).scrollIntoView({ block: 'nearest' });
+	});
+	frame.addEventListener('click', (e) => {
+		const block = e.target.closest('.blk');
+		if (block) select(block.dataset.block);
+	});
+
+	/* Two-way fields */
+	const title = document.getElementById('f-title');
+	const body = document.getElementById('f-body');
+	function syncTitle() {
+		document.getElementById('p-title').textContent = title.value || 'Untitled';
+		document.getElementById('title-count').textContent = title.value.length + ' / 60';
+	}
+	function syncBody() {
+		const paragraphs = body.value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+		document.getElementById('p-body').replaceChildren(...paragraphs.map((text) => Object.assign(document.createElement('p'), { textContent: text })));
+		document.getElementById('body-count').textContent = (body.value.trim().match(/\S+/g) || []).length + ' words';
+	}
+	title.addEventListener('input', syncTitle);
+	body.addEventListener('input', syncBody);
+
+	document.getElementById('share').addEventListener('click', () => {
+		navigator.clipboard.writeText('https://example.com/articles/pale-blue-dot?preview=draft')
+			.then(() => cmsToast('Preview link copied'), () => cmsToast('Could not copy the link', { tone: 'error' }));
+	});
+
+	select('title');
+	syncTitle();
+	syncBody();
+	fit();
+})();
+</script>
+</body>
+</html>

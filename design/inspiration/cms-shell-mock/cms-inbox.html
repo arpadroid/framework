@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.inbox { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
+.msgs li + li { border-top: 1px solid var(--line); }
+.msg { position: relative; display: flex; gap: 12px; width: 100%; padding: 12px 16px 12px 20px; border: 0; background: none; text-align: left; cursor: pointer; }
+.msg:hover { background: var(--surface-2); }
+.msg[aria-pressed='true'] { background: var(--accent-soft); }
+.msg.is-unread::before { content: ''; position: absolute; top: 50%; left: 7px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); }
+.msg__main { flex: 1; min-width: 0; }
+.msg b { display: block; font-weight: 500; }
+.msg.is-unread b { font-weight: 600; }
+.msg small { display: block; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg time { flex: none; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.msgs__none { padding: 20px; color: var(--ink-3); text-align: center; }
+.hints { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+.detail__head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 16px 20px 20px; }
+.detail__head h2 { font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
+.detail__body { display: grid; gap: 20px; padding: 0 20px 20px; }
+.detail__body > * { min-width: 0; }
+.detail__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.detail__foot .btn:first-child { margin-right: auto; }
+.chg { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px 16px; margin: 10px 0 12px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); line-height: 1.6; }
+.chg dt { color: var(--ink-3); }
+.checks { display: grid; gap: 8px; font-size: 13px; }
+.checks li { display: flex; gap: 8px; }
+.checks svg { width: 16px; height: 16px; margin-top: 1px; color: var(--green); }
+.checks .warn svg { color: var(--orange); }
+.thread { display: grid; gap: 14px; }
+.thread li { display: flex; gap: 10px; }
+.thread p + p { margin-top: 2px; }
+.reply { display: flex; gap: 8px; margin-top: 14px; }
+.quote { padding: 10px 14px; border-left: 3px solid #ffcc00; border-radius: 0 10px 10px 0; background: rgba(255, 204, 0, .14); font-size: 15px; }
+@media (max-width: 1180px) { .inbox { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .chg { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .chg dd { margin-bottom: 8px; } }
+</style>
+</head>
+<body data-page="inbox">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Inbox</h1>
+			<p id="summary"></p>
+		</div>
+		<div class="seg" role="group" aria-label="Filter" id="filter">
+			<button type="button" aria-pressed="true" data-filter="all">All</button>
+			<button type="button" aria-pressed="false" data-filter="unread">Unread</button>
+		</div>
+	</header>
+
+	<div class="inbox">
+		<section class="card" aria-label="Notifications">
+			<ul class="msgs" id="list"></ul>
+			<p class="hints"><span><span class="kbd">J</span> <span class="kbd">K</span> move</span><span><span class="kbd">E</span> mark as done</span></p>
+		</section>
+		<section class="card" id="detail" aria-live="polite"></section>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+	const avatar = (cls, initials) => `<span class="avatar avatar--lg ${cls}">${initials}</span>`;
+	const tile = (tone, name) => `<span class="tile tile--${tone}">${icon(name)}</span>`;
+	const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const thread = (item, placeholder) => `<div><p class="field__label">Comments</p><ul class="thread" style="margin-top:10px">${item.comments.map((c) => `<li><span class="avatar ${c[0]}">${c[1]}</span><div><p><b>${c[2]}</b> <span class="muted">${c[3]}</span></p><p>${esc(c[4])}</p></div></li>`).join('')}</ul><form class="reply"><input class="input" type="text" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off"><button class="btn" type="submit">Send</button></form></div>`;
+
+	/* actions: [label, 'link' | 'done' | 'toast', href or message]; the last one is the primary action */
+	let items = [
+		{
+			id: 'review', unread: true, lead: avatar('av-b', 'SO'), title: 'Review requested on “About Spaceflight”', sub: 'Sam Ortiz · 3 fields changed', time: '2h',
+			meta: 'Sam Ortiz asked for your review · 2 hours ago',
+			comments: [['av-b', 'SO', 'Sam Ortiz', '2h ago', 'Ready for a look. I tightened the opening and added a description for search.']],
+			body: (item) => `<div><p class="field__label">3 fields changed since the last review</p><dl class="chg"><dt>Body</dt><dd>Spaceflight will never tolerate carelessness, <ins>incapacity,</ins> and neglect. Somewhere, somehow, we <del>made a mistake</del> <ins>screwed up</ins>.</dd><dt>Tags</dt><dd><ins>History</ins></dd><dt>SEO description</dt><dd><ins>What a flight director told his team the morning after a launch-pad fire.</ins></dd></dl><a class="btn btn--sm" href="cms-history.html">${icon('history')}Full history</a></div><ul class="checks" aria-label="Checks"><li>${icon('check')}SEO description is set</li><li>${icon('check')}All 4 links resolve</li><li class="warn">${icon('alert')}French translation has not started (not required to publish)</li></ul>${thread(item, 'Reply to Sam')}`,
+			actions: [['Open entry', 'link', 'cms-editor.html'], ['Request changes', 'done', 'Changes requested on “About Spaceflight”'], ['Approve', 'done', 'Approved “About Spaceflight”']]
+		},
+		{
+			id: 'deploy', unread: true, lead: tile('red', 'alert'), title: 'Deploy hook failed 3 times', sub: 'Production site · last attempt 09:42', time: '09:42',
+			meta: 'Production deploy · webhook · today',
+			body: () => `<div class="banner banner--red">${icon('alert')}<div class="banner__main"><b>The site is not rebuilding</b><p>Anything published since 09:40 is saved but not live yet. “Holiday opening hours” publishes today at 16:00.</p></div></div><pre class="code">09:40:02  POST /deploy/production   <span class="n">503</span>   2.1 s\n09:41:02  retry 1 of 2              <span class="n">503</span>   2.0 s\n09:42:02  retry 2 of 2              <span class="n">503</span>   2.2 s\n09:42:04  gave up until the next publish</pre>`,
+			actions: [['View deliveries', 'link', 'cms-integrations.html'], ['Retry now', 'toast', 'Retry sent to the production deploy hook']]
+		},
+		{
+			id: 'marlow', unread: true, lead: tile('purple', 'globe'), title: '“Ines Marlow” is missing a Spanish translation', sub: 'Blocks the Winter exhibition release', time: '08:30',
+			meta: 'Artist · required by a release you own',
+			body: () => `<dl class="dl"><dt>Release</dt><dd><a href="cms-release.html" style="color:var(--accent)">Winter exhibition</a> · Thu 17 Dec, 09:00</dd><dt>Assigned to</dt><dd>Lucía Reyes</dd><dt>Due</dt><dd>Wed 16 Dec</dd><dt>Translated</dt><dd>0 of 4 fields</dd></dl><span class="bar"><i style="width:0"></i></span><p class="muted">Everything else in the release is ready except this and “Pale Blue Dot”.</p>`,
+			actions: [['Remind Lucía', 'toast', 'Reminder sent to Lucía Reyes'], ['Open translation', 'link', 'cms-localization.html']]
+		},
+		{
+			id: 'mention', unread: false, lead: avatar('av-b', 'SO'), title: 'Sam Ortiz commented on “Pale Blue Dot”', sub: 'Can we check this line against the source…', time: '2h',
+			meta: 'Comment on Body · 2 hours ago',
+			comments: [['av-b', 'SO', 'Sam Ortiz', '2h ago', 'Can we check this line against the source before it goes out?']],
+			body: (item) => `<p class="quote">The Earth is a very small stage in a vast cosmic arena.</p>${thread(item, 'Reply to Sam')}`,
+			actions: [['Open entry', 'link', 'cms-editor.html'], ['Resolve', 'done', 'Comment resolved']]
+		},
+		{
+			id: 'hours', unread: false, lead: avatar('av-c', 'MK'), title: 'Mina Kato scheduled “Holiday opening hours”', sub: 'Publishes today at 16:00', time: 'Yesterday',
+			meta: 'Page · scheduled yesterday at 17:21',
+			body: () => '<dl class="dl"><dt>Publishes</dt><dd>Today, 16:00</dd><dt>Approved by</dt><dd>Mina Kato</dd><dt>Locales</dt><dd>English, Spanish, French</dd></dl>',
+			actions: [['Open entry', 'link', 'cms-editor.html'], ['View calendar', 'link', 'cms-publishing.html']]
+		},
+		{
+			id: 'artworks', unread: false, lead: avatar('av-d', 'LR'), title: 'Lucía Reyes finished 12 Spanish translations', sub: 'Artworks · ready for review', time: 'Yesterday',
+			meta: 'Translation · yesterday at 15:08',
+			body: () => '<p>12 artworks are translated into Spanish and waiting for a review before they go live.</p>',
+			actions: [['Review translations', 'link', 'cms-localization.html']]
+		}
+	];
+	let filter = 'all';
+	let selected = 'review';
+	const list = document.getElementById('list');
+	const detail = document.getElementById('detail');
+	const shown = () => items.filter((item) => filter === 'all' || item.unread);
+
+	function render() {
+		const visible = shown();
+		const item = visible.find((x) => x.id === selected);
+		const hadFocus = list.contains(document.activeElement);
+		const unread = items.filter((x) => x.unread).length;
+		document.getElementById('summary').textContent = items.length ? `${unread} unread · ${items.length} in total` : 'Nothing waiting';
+		list.innerHTML = visible.map((x) => `<li><button class="msg${x.unread ? ' is-unread' : ''}" type="button" aria-pressed="${x.id === selected}" data-id="${x.id}">${x.lead}<span class="msg__main"><b>${x.title}</b><small>${x.sub}</small></span><time>${x.time}</time></button></li>`).join('') || '<li class="msgs__none">Nothing here</li>';
+		if (hadFocus) { const button = list.querySelector('[aria-pressed="true"]'); if (button) button.focus(); }
+		if (!item) {
+			detail.innerHTML = items.length
+				? `<div class="empty"><span class="empty__icon">${icon('inbox')}</span><h3>No unread notifications</h3><p>Switch to All to see everything you have not marked as done.</p></div>`
+				: `<div class="empty"><span class="empty__icon empty__icon--green">${icon('check')}</span><h3>You’re all caught up</h3><p>New review requests, mentions and failed deliveries will show up here.</p><div class="empty__actions"><a class="btn" href="cms-overview.html">Back to overview</a></div></div>`;
+			return;
+		}
+		detail.innerHTML = `<div class="detail__head">${item.lead}<div class="row__main"><h2>${item.title}</h2><p class="muted">${item.meta}</p></div><button class="btn btn--sm" type="button" data-done>${icon('check')}Done</button></div><div class="detail__body">${item.body(item)}</div><div class="detail__foot">${item.actions.map((a, i) => {
+			const cls = 'btn' + (i === item.actions.length - 1 ? ' btn--primary' : '');
+			return a[1] === 'link' ? `<a class="${cls}" href="${a[2]}">${a[0]}</a>` : `<button class="${cls}" type="button" data-action="${i}">${a[0]}</button>`;
+		}).join('')}</div>`;
+	}
+	function pick(id) {
+		selected = id;
+		items.find((x) => x.id === id).unread = false;
+		render();
+	}
+	function done(id, message) {
+		const item = items.find((x) => x.id === id);
+		const index = items.indexOf(item);
+		const position = shown().indexOf(item);
+		items.splice(index, 1);
+		const rest = shown();
+		selected = (rest[Math.min(position, rest.length - 1)] || {}).id;
+		render();
+		cmsToast(message || 'Marked as done', { action: 'Undo', onAction: () => { items.splice(index, 0, item); selected = item.id; render(); } });
+	}
+
+	list.addEventListener('click', (e) => { const button = e.target.closest('.msg'); if (button) pick(button.dataset.id); });
+	detail.addEventListener('click', (e) => {
+		const item = items.find((x) => x.id === selected);
+		if (e.target.closest('[data-done]')) return done(item.id);
+		const button = e.target.closest('[data-action]');
+		if (!button) return;
+		const action = item.actions[button.dataset.action];
+		if (action[1] === 'done') done(item.id, action[2]); else cmsToast(action[2]);
+	});
+	detail.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const input = e.target.querySelector('input');
+		const text = input.value.trim();
+		if (!text) return;
+		items.find((x) => x.id === selected).comments.push(['av-a', 'AV', 'Alex Vega', 'now', text]);
+		render();
+		detail.querySelector('.reply input').focus();
+	});
+	document.getElementById('filter').addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (!button) return;
+		filter = button.dataset.filter;
+		if (!shown().some((x) => x.id === selected)) selected = (shown()[0] || {}).id;
+		render();
+	});
+	document.addEventListener('keydown', (e) => {
+		if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, dialog')) return;
+		const visible = shown();
+		const position = visible.findIndex((x) => x.id === selected);
+		if (e.key === 'j' && position < visible.length - 1) pick(visible[position + 1].id);
+		else if (e.key === 'k' && position > 0) pick(visible[position - 1].id);
+		else if (e.key === 'e' && position >= 0) done(selected);
+	});
+	render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.chart { display: block; width: 100%; height: 220px; stroke-width: 2; overflow: visible; }
+.chart__area { fill: var(--accent-soft); stroke: none; }
+.chart__line { stroke: var(--accent); vector-effect: non-scaling-stroke; }
+.chart__grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-wrap { position: relative; margin: 0 20px; }
+.chart__y { position: absolute; left: 6px; padding-top: 3px; color: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-axis { position: relative; height: 40px; margin: 0 20px; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart-axis span { position: absolute; top: 8px; white-space: nowrap; transform: translateX(-50%); }
+.chart-axis span:first-child { transform: none; }
+.chart-axis span:last-child { transform: translateX(-100%); }
+.rank { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.rank b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank span { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.rank .bar { grid-column: 1 / -1; }
+.fresh { display: flex; height: 10px; border-radius: 99px; overflow: hidden; }
+.fresh i { display: block; }
+.fresh-key { display: grid; gap: 8px; margin-top: 14px; font-size: 13px; }
+.fresh-key li { display: flex; align-items: center; gap: 8px; }
+.fresh-key li span:last-child { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body data-page="insights">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Insights</h1>
+			<p>How published content is performing</p>
+		</div>
+		<div class="seg" role="group" aria-label="Date range">
+			<button type="button" aria-pressed="false">7 days</button>
+			<button type="button" aria-pressed="true">14 days</button>
+			<button type="button" aria-pressed="false">90 days</button>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-download"/></svg>Export</button>
+	</header>
+
+	<section class="grid cols-4" aria-label="Key figures">
+		<div class="card stat"><span class="stat__label">Page views</span><strong class="stat__value">47,210</strong><span class="stat__meta"><span class="up">+12%</span> vs previous 14 days</span></div>
+		<div class="card stat"><span class="stat__label">Visitors</span><strong class="stat__value">19,640</strong><span class="stat__meta"><span class="up">+8%</span> vs previous 14 days</span></div>
+		<div class="card stat"><span class="stat__label">Average read time</span><strong class="stat__value">2:41</strong><span class="stat__meta"><span class="down">−0:09</span> vs previous 14 days</span></div>
+		<div class="card stat"><span class="stat__label">Searches with no result</span><strong class="stat__value">6.2%</strong><span class="stat__meta">112 of 1,806 searches</span></div>
+	</section>
+
+	<div class="grid split">
+		<div class="stack">
+			<section class="card">
+				<div class="card__head"><h2>Page views <small>1–14 December</small></h2></div>
+				<div class="chart-wrap" id="chart-wrap">
+					<svg class="chart" id="chart" viewBox="0 0 130 100" preserveAspectRatio="none" role="img" aria-label="Daily page views, rising from about 2,600 to about 4,400"></svg>
+				</div>
+				<div class="chart-axis" id="chart-axis" aria-hidden="true"></div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Top content</h2><a class="btn btn--sm btn--quiet" href="cms-content.html">All content</a></div>
+				<div class="table-wrap">
+					<table class="table">
+						<thead><tr><th>Entry</th><th>Type</th><th class="num">Views</th><th class="num">Read time</th><th class="num">Change</th></tr></thead>
+						<tbody>
+							<tr><td><a class="cell-title" href="cms-editor.html"><span class="thumb art-orbit"></span><b>No Conflict in Outer Space</b></a></td><td>Article</td><td class="num">9,412</td><td class="num">3:12</td><td class="num up">+31%</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><span class="thumb art-2"></span><b>Winter exhibition</b></a></td><td>Exhibition</td><td class="num">7,980</td><td class="num">1:48</td><td class="num up">+64%</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><span class="thumb art-3"></span><b>Holiday opening hours</b></a></td><td>Page</td><td class="num">5,144</td><td class="num">0:36</td><td class="num up">+9%</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><span class="thumb art-1"></span><b>Ines Marlow</b></a></td><td>Artist</td><td class="num">3,306</td><td class="num">2:20</td><td class="num down">−4%</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><span class="thumb art-6"></span><b>Autumn programme</b></a></td><td>Exhibition</td><td class="num">1,218</td><td class="num">0:52</td><td class="num down">−38%</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+
+		<div class="stack">
+			<section class="card">
+				<div class="card__head"><h2>Searches with no result</h2></div>
+				<div class="rank"><b>gift vouchers</b><span>41</span><span class="bar"><i style="width:100%"></i></span></div>
+				<div class="rank"><b>parking</b><span>28</span><span class="bar"><i style="width:68%"></i></span></div>
+				<div class="rank"><b>school visits</b><span>19</span><span class="bar"><i style="width:46%"></i></span></div>
+				<div class="rank"><b>café menu</b><span>12</span><span class="bar"><i style="width:29%"></i></span></div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Content freshness</h2></div>
+				<div class="card__body">
+					<div class="fresh" role="img" aria-label="64 entries updated in the last 30 days, 32 in the last 90 days, 16 older">
+						<i style="width:57%;background:#30b350"></i><i style="width:29%;background:#ff9f0a"></i><i style="width:14%;background:#c7c7cc"></i>
+					</div>
+					<ul class="fresh-key">
+						<li><span class="swatch" style="background:#30b350"></span>Updated in the last 30 days<span>64</span></li>
+						<li><span class="swatch" style="background:#ff9f0a"></span>30 to 90 days<span>32</span></li>
+						<li><span class="swatch" style="background:#c7c7cc"></span>Older than 90 days<span>16</span></li>
+					</ul>
+				</div>
+			</section>
+		</div>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const views = [2610, 2840, 2720, 3050, 3310, 2980, 2760, 3420, 3660, 3540, 3890, 4120, 3930, 4380];
+	const max = 5000;
+	const points = views.map((v, i) => [i * 10, 100 - (v / max) * 100]);
+	const line = points.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1].toFixed(1)).join(' ');
+	const grid = [25, 50, 75].map((y) => '<path class="chart__grid" d="M0 ' + y + 'H130"/>').join('');
+	document.getElementById('chart').innerHTML = grid + '<path class="chart__area" d="' + line + ' L130 100 L0 100 Z"/><path class="chart__line" d="' + line + '"/>';
+	document.getElementById('chart-wrap').insertAdjacentHTML('beforeend', [25, 50, 75].map((y) => '<span class="chart__y" style="top:' + y + '%">' + (max * (100 - y) / 100).toLocaleString('en') + '</span>').join(''));
+	document.getElementById('chart-axis').innerHTML = [1, 4, 7, 10, 14].map((day) => '<span style="left:' + ((day - 1) / (views.length - 1) * 100).toFixed(2) + '%">' + day + ' Dec</span>').join('');
+})();
+</script>
+</body>
+</html>

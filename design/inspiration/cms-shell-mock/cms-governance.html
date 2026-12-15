@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governance - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.flow { display: flex; align-items: stretch; gap: 8px; padding: 0 20px 20px; overflow-x: auto; }
+.step { display: grid; gap: 4px; flex: 1; min-width: 150px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.step small { color: var(--ink-3); font-size: 12px; }
+.step .chip { justify-self: start; margin-bottom: 4px; }
+.flow > svg { align-self: center; color: var(--ink-3); }
+.perm th:not(:first-child), .perm td:not(:first-child) { width: 96px; text-align: center; }
+.perm svg { width: 16px; height: 16px; stroke-width: 2.2; vertical-align: middle; }
+.yes { color: var(--green); }
+.own { color: var(--orange); }
+.no { color: var(--ink-3); opacity: .5; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.audit .row { align-items: flex-start; }
+</style>
+</head>
+<body data-page="governance">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Governance</h1>
+			<p>Who can do what, and a record of what they did</p>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-download"/></svg>Export audit log</button>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-plus"/></svg>Invite member</button>
+	</header>
+
+	<nav class="tabs" aria-label="Governance sections">
+		<a class="tab" href="#" aria-current="page">Roles and workflow</a>
+		<a class="tab" href="#">Members <span>4</span></a>
+		<a class="tab" href="#">Audit log</a>
+		<a class="tab" href="#">Security</a>
+	</nav>
+
+	<section class="card">
+		<div class="card__head"><h2>Publishing workflow <small>applies to Articles and Exhibitions</small></h2><button class="btn btn--sm" type="button">Edit workflow</button></div>
+		<div class="flow">
+			<div class="step"><span class="chip">Draft</span><b>Write</b><small>Authors and editors</small></div>
+			<svg aria-hidden="true"><use href="#i-chev-r"/></svg>
+			<div class="step"><span class="chip chip--orange">In review</span><b>Review</b><small>1 approval from an editor</small></div>
+			<svg aria-hidden="true"><use href="#i-chev-r"/></svg>
+			<div class="step"><span class="chip chip--blue">Scheduled</span><b>Schedule</b><small>Editors and admins</small></div>
+			<svg aria-hidden="true"><use href="#i-chev-r"/></svg>
+			<div class="step"><span class="chip chip--green">Published</span><b>Live</b><small>Changes go back to review</small></div>
+		</div>
+	</section>
+
+	<div class="grid split">
+		<section class="card">
+			<div class="card__head"><h2>Permissions</h2><button class="btn btn--sm" type="button"><svg><use href="#i-plus"/></svg>New role</button></div>
+			<div class="table-wrap">
+				<table class="table perm">
+					<thead><tr><th>Action</th><th>Admin</th><th>Editor</th><th>Author</th><th>Translator</th></tr></thead>
+					<tbody id="perm"></tbody>
+				</table>
+			</div>
+			<div class="legend">
+				<span><svg class="yes"><use href="#i-check"/></svg>Allowed</span>
+				<span><svg class="own"><use href="#i-pen"/></svg>Own entries only</span>
+				<span><svg class="no"><use href="#i-x"/></svg>Not allowed</span>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2>Members</h2></div>
+			<ul>
+				<li class="row"><span class="avatar avatar--lg av-c">MK</span><div class="row__main"><p class="row__title">Mina Kato</p><p class="row__meta">Active today</p></div><span class="chip chip--plain chip--purple">Admin</span></li>
+				<li class="row"><span class="avatar avatar--lg av-a">AV</span><div class="row__main"><p class="row__title">Alex Vega</p><p class="row__meta">Active now</p></div><span class="chip chip--plain chip--blue">Editor</span></li>
+				<li class="row"><span class="avatar avatar--lg av-b">SO</span><div class="row__main"><p class="row__title">Sam Ortiz</p><p class="row__meta">Active 2 hours ago</p></div><span class="chip chip--plain">Author</span></li>
+				<li class="row"><span class="avatar avatar--lg av-d">LR</span><div class="row__main"><p class="row__title">Lucía Reyes</p><p class="row__meta">Joined 3 days ago</p></div><span class="chip chip--plain">Translator</span></li>
+			</ul>
+		</section>
+	</div>
+
+	<div class="section"><h2>Audit log</h2><a class="btn btn--sm btn--quiet" href="#">View all</a></div>
+	<section class="card audit">
+		<div class="table-wrap">
+			<table class="table">
+				<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>From</th></tr></thead>
+				<tbody>
+					<tr><td class="muted">Today, 11:02</td><td><span class="cell-title"><span class="avatar av-a">AV</span>Alex Vega</span></td><td>Replaced hero image</td><td><a class="cell-title" href="cms-editor.html"><b>Pale Blue Dot</b></a></td><td class="muted">Web</td></tr>
+					<tr><td class="muted">Today, 10:58</td><td><span class="cell-title"><span class="avatar av-b">SO</span>Sam Ortiz</span></td><td>Requested review</td><td><a class="cell-title" href="cms-editor.html"><b>About Spaceflight</b></a></td><td class="muted">Web</td></tr>
+					<tr><td class="muted">Today, 09:40</td><td><span class="cell-title"><span class="tile"><svg><use href="#i-bolt"/></svg></span>Production deploy</span></td><td><span class="chip chip--red">Webhook failed</span></td><td>Deploy hook</td><td class="muted">System</td></tr>
+					<tr><td class="muted">Yesterday, 17:21</td><td><span class="cell-title"><span class="avatar av-c">MK</span>Mina Kato</span></td><td>Scheduled for 14 Dec, 16:00</td><td><a class="cell-title" href="cms-editor.html"><b>Holiday opening hours</b></a></td><td class="muted">Web</td></tr>
+					<tr><td class="muted">11 Dec, 14:05</td><td><span class="cell-title"><span class="avatar av-c">MK</span>Mina Kato</span></td><td>Invited as Translator</td><td>Lucía Reyes</td><td class="muted">Web</td></tr>
+					<tr><td class="muted">11 Dec, 09:12</td><td><span class="cell-title"><span class="tile"><svg><use href="#i-key"/></svg></span>Import script</span></td><td>Updated 14 entries</td><td>Artwork</td><td class="muted">API key</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	/* y = allowed, o = own entries only, n = not allowed; columns: Admin, Editor, Author, Translator */
+	const ROWS = [
+		['Create and edit entries', 'yyon'],
+		['Edit translations', 'yyoy'],
+		['Publish and schedule', 'yynn'],
+		['Delete entries', 'yonn'],
+		['Upload media', 'yyyn'],
+		['Change content models', 'ynnn'],
+		['Manage integrations and API keys', 'ynnn'],
+		['Invite members and change roles', 'ynnn']
+	];
+	const MARKS = { y: ['yes', 'check', 'Allowed'], o: ['own', 'pen', 'Own entries only'], n: ['no', 'x', 'Not allowed'] };
+	document.getElementById('perm').innerHTML = ROWS.map((row) => '<tr><td>' + row[0] + '</td>' + row[1].split('').map((code) => {
+		const mark = MARKS[code];
+		return '<td><svg class="' + mark[0] + '" role="img" aria-label="' + mark[2] + '"><use href="#i-' + mark[1] + '"/></svg></td>';
+	}).join('') + '</tr>').join('');
+})();
+</script>
+</body>
+</html>

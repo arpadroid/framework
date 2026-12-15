@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.settings { display: grid; grid-template-columns: 180px minmax(0, 720px); gap: 40px; align-items: start; }
+.settings__nav { position: sticky; top: 76px; display: grid; gap: 2px; }
+.settings__nav a { height: 32px; padding: 0 10px; border-radius: 8px; color: var(--ink-2); font-weight: 500; line-height: 32px; }
+.settings__nav a:hover { background: var(--fill); color: var(--ink); }
+.settings__nav a.is-danger { color: var(--red); }
+.settings section { scroll-margin-top: 76px; }
+.form { display: grid; gap: 20px; padding: 4px 20px 20px; }
+.form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.group { display: flex; align-items: center; height: 34px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
+.group span { padding-left: 12px; color: var(--ink-3); white-space: nowrap; }
+.group input { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 1px; border: 0; outline: 0; background: none; }
+.group:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px rgba(0, 102, 204, .2); }
+.group.is-invalid, .group.is-invalid:focus-within { box-shadow: inset 0 0 0 1px var(--red), 0 0 0 3px rgba(255, 59, 48, .16); }
+.card__foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); border-radius: 0 0 15px 15px; background: var(--surface-2); }
+.card__foot p { margin-right: auto; padding-left: 4px; color: var(--ink-3); font-size: 13px; }
+.card--danger { border-color: rgba(255, 59, 48, .35); }
+@media (max-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr); gap: 16px; } .settings__nav { position: static; display: flex; flex-wrap: wrap; } }
+@media (max-width: 600px) { .form__row { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="settings">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Settings</h1>
+			<p>Workspace-wide settings · only admins can change these</p>
+		</div>
+	</header>
+
+	<div class="settings">
+		<nav class="settings__nav" aria-label="Settings sections">
+			<a href="#general">General</a>
+			<a href="#environments">Environments</a>
+			<a href="#locales">Locales</a>
+			<a class="is-danger" href="#danger">Danger zone</a>
+		</nav>
+
+		<div class="stack">
+			<section class="card" id="general">
+				<div class="card__head"><h2>General</h2></div>
+				<form id="general-form" novalidate>
+					<div class="form">
+						<label class="field">
+							<span class="field__label">Workspace name</span>
+							<input class="input" name="workspace" type="text" value="Page logo" autocomplete="off">
+						</label>
+						<div class="field">
+							<label class="field__label" for="slug">Workspace address</label>
+							<div class="group" id="slug-group"><span>cms.example.com/</span><input id="slug" name="slug" type="text" value="page-logo" autocomplete="off" aria-describedby="slug-help"></div>
+							<p class="field__hint" id="slug-help">Lowercase letters, numbers and hyphens. API keys keep working if you change it.</p>
+						</div>
+						<div class="form__row">
+							<label class="field">
+								<span class="field__label">Time zone</span>
+								<select class="input" name="zone">
+									<option>Sydney (UTC+11)</option>
+									<option>London (UTC+0)</option>
+									<option>Madrid (UTC+1)</option>
+									<option>New York (UTC−5)</option>
+								</select>
+								<span class="field__hint">Schedules and the calendar use this.</span>
+							</label>
+							<label class="field">
+								<span class="field__label">Week starts on</span>
+								<select class="input" name="week">
+									<option>Monday</option>
+									<option>Sunday</option>
+								</select>
+							</label>
+						</div>
+					</div>
+					<div class="card__foot">
+						<p id="general-status">No changes</p>
+						<button class="btn" type="reset" disabled>Discard</button>
+						<button class="btn btn--primary" type="submit" disabled>Save changes</button>
+					</div>
+				</form>
+			</section>
+
+			<section class="card" id="environments">
+				<div class="card__head"><h2>Environments</h2><button class="btn btn--sm" type="button"><svg><use href="#i-copy"/></svg>Copy production</button></div>
+				<p class="card__body muted">Try content model changes in a copy before they reach the live site.</p>
+				<div class="table-wrap">
+					<table class="table">
+						<thead><tr><th>Name</th><th>API alias</th><th>Entries</th><th>Last change</th><th><span class="sr">Actions</span></th></tr></thead>
+						<tbody>
+							<tr><td><span class="cell-title"><b>Production</b><span class="chip chip--green">Live</span></span></td><td class="mono">production</td><td>138</td><td class="muted">12 seconds ago</td><td></td></tr>
+							<tr><td><b>Staging</b></td><td class="mono">staging</td><td>138</td><td class="muted">Yesterday</td><td class="num"><button class="btn btn--sm" type="button">Promote</button></td></tr>
+							<tr><td><b>Model changes: artist bio</b></td><td class="mono">artist-bio</td><td>136</td><td class="muted">9 Dec</td><td class="num"><button class="btn btn--sm" type="button">Compare</button></td></tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="card" id="locales">
+				<div class="card__head"><h2>Locales</h2><button class="btn btn--sm" type="button"><svg><use href="#i-plus"/></svg>Add locale</button></div>
+				<ul>
+					<li class="row"><span class="tile">EN</span><div class="row__main"><p class="row__title">English</p><p class="row__meta">Default · every entry starts here</p></div><span class="chip chip--plain chip--blue">Default</span></li>
+					<li class="row"><span class="tile">ES</span><div class="row__main"><p class="row__title">Spanish</p><p class="row__meta">Falls back to English when a field is empty</p></div><input class="switch" type="checkbox" checked aria-label="Spanish enabled"></li>
+					<li class="row"><span class="tile">FR</span><div class="row__main"><p class="row__title">French</p><p class="row__meta">Falls back to English when a field is empty</p></div><input class="switch" type="checkbox" checked aria-label="French enabled"></li>
+					<li class="row"><span class="tile">DE</span><div class="row__main"><p class="row__title">German</p><p class="row__meta">Off · visitors get English</p></div><input class="switch" type="checkbox" aria-label="German enabled"></li>
+				</ul>
+			</section>
+
+			<section class="card card--danger" id="danger">
+				<div class="card__head"><h2>Danger zone</h2></div>
+				<ul>
+					<li class="row"><div class="row__main"><p class="row__title">Transfer ownership</p><p class="row__meta">Hand the workspace and its billing to another admin.</p></div><button class="btn" type="button">Transfer</button></li>
+					<li class="row"><div class="row__main"><p class="row__title">Delete this workspace</p><p class="row__meta">Removes 138 entries and 214 assets for all 4 members. This cannot be undone.</p></div><button class="btn btn--danger" type="button" id="delete">Delete workspace</button></li>
+				</ul>
+			</section>
+		</div>
+	</div>
+</div>
+</main>
+
+<dialog class="dialog" id="confirm" aria-labelledby="confirm-title">
+	<form method="dialog">
+		<div class="dialog__body">
+			<h2 id="confirm-title">Delete “Page logo”?</h2>
+			<p>138 entries, 214 assets and every API key will be gone for all 4 members. There is no bin for workspaces and no way to undo this.</p>
+			<label class="field">
+				<span class="field__label">Type the workspace name to confirm</span>
+				<input class="input" id="confirm-name" type="text" autocomplete="off" placeholder="Page logo">
+			</label>
+		</div>
+		<div class="dialog__foot">
+			<button class="btn" value="cancel">Cancel</button>
+			<button class="btn btn--destructive" value="delete" id="confirm-delete" disabled>Delete workspace</button>
+		</div>
+	</form>
+</dialog>
+
+<script src="cms.js"></script>
+<script>
+(function () {
+	/* General: Save is only available when something changed and everything is valid */
+	const form = document.getElementById('general-form');
+	const fields = form.elements;
+	const status = document.getElementById('general-status');
+	const group = document.getElementById('slug-group');
+	const help = document.getElementById('slug-help');
+	const hint = help.textContent;
+	const read = () => JSON.stringify(Array.from(new FormData(form)));
+	let baseline = read();
+
+	function problem() {
+		const slug = fields.slug.value;
+		if (!fields.workspace.value.trim()) return ['workspace', 'The workspace needs a name.'];
+		if (!slug) return ['slug', 'The address cannot be empty.'];
+		if (!/^[a-z0-9-]+$/.test(slug)) return ['slug', 'Use only lowercase letters, numbers and hyphens.'];
+		if (/^-|-$/.test(slug)) return ['slug', 'The address cannot start or end with a hyphen.'];
+		return null;
+	}
+	function update() {
+		const dirty = read() !== baseline;
+		const error = problem();
+		const slugError = error && error[0] === 'slug';
+		fields.workspace.classList.toggle('input--error', Boolean(error && error[0] === 'workspace'));
+		group.classList.toggle('is-invalid', Boolean(slugError));
+		fields.slug.setAttribute('aria-invalid', String(Boolean(slugError)));
+		help.className = slugError ? 'field__error' : 'field__hint';
+		help.textContent = slugError ? error[1] : hint;
+		status.textContent = error ? error[1] : dirty ? 'Unsaved changes' : 'No changes';
+		form.querySelector('[type="reset"]').disabled = !dirty;
+		form.querySelector('[type="submit"]').disabled = !dirty || Boolean(error);
+	}
+	form.addEventListener('input', update);
+	form.addEventListener('reset', () => setTimeout(update));
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+		baseline = read();
+		update();
+		cmsToast('Settings saved');
+	});
+	update();
+
+	/* Danger zone: the destructive button stays off until the name is typed exactly */
+	const dialog = document.getElementById('confirm');
+	const name = document.getElementById('confirm-name');
+	const confirm = document.getElementById('confirm-delete');
+	document.getElementById('delete').addEventListener('click', () => { name.value = ''; confirm.disabled = true; dialog.showModal(); });
+	name.addEventListener('input', () => { confirm.disabled = name.value !== 'Page logo'; });
+	dialog.addEventListener('close', () => { if (dialog.returnValue === 'delete') cmsToast('This is a mock, so nothing was deleted'); });
+})();
+</script>
+</body>
+</html>

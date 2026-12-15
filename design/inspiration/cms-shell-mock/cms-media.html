@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Library - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.library { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; padding: 16px; }
+.asset { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.asset__img { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); transition: transform .15s; }
+.asset:hover .asset__img { transform: scale(1.02); }
+.asset[aria-pressed='true'] .asset__img { outline: 3px solid var(--accent); outline-offset: 2px; }
+.asset__img svg { width: 28px; height: 28px; }
+.asset__badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; font-weight: 600; }
+.asset__badge--warn { background: #b25000; }
+.asset__tick { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.asset__tick svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.asset b { display: block; margin-top: 8px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset small { color: var(--ink-3); font-size: 12px; }
+.asset--drop .asset__img { border: 1.5px dashed var(--line-2); box-shadow: none; background: var(--surface-2); color: var(--accent); }
+.detail { display: grid; gap: 16px; padding: 16px; }
+.detail h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.library .search { width: 180px; }
+.detail__img { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; }
+.detail__focus { position: absolute; top: 44%; left: 62%; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .4); transform: translate(-50%, -50%); }
+.detail__actions { display: flex; gap: 6px; }
+.detail__actions .btn { flex: 1; }
+.used li { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+.used svg { width: 16px; height: 16px; color: var(--ink-3); }
+@media (max-width: 1180px) { .library { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="media">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Media Library</h1>
+			<p>214 assets · 1.9 GB of 10 GB used</p>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-folder"/></svg>New folder</button>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-upload"/></svg>Upload</button>
+	</header>
+
+	<div class="library">
+		<section class="card">
+			<div class="toolbar">
+				<label class="search"><svg><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search media" aria-label="Search media"></label>
+				<div class="seg" role="group" aria-label="File type">
+					<button type="button" aria-pressed="true">All</button>
+					<button type="button" aria-pressed="false">Images</button>
+					<button type="button" aria-pressed="false">Video</button>
+					<button type="button" aria-pressed="false">Files</button>
+				</div>
+				<button class="pill pill--on" type="button"><svg><use href="#i-folder"/></svg>Exhibitions<svg><use href="#i-x"/></svg></button>
+				<button class="pill" type="button"><svg><use href="#i-alert"/></svg>No alt text · 2</button>
+				<div class="toolbar__end">
+					<button class="icon-btn" type="button" aria-label="Grid view" aria-pressed="true"><svg><use href="#i-grid"/></svg></button>
+					<button class="icon-btn" type="button" aria-label="List view" aria-pressed="false"><svg><use href="#i-list"/></svg></button>
+				</div>
+			</div>
+			<div class="assets">
+				<button class="asset asset--drop" type="button"><span class="asset__img"><svg><use href="#i-upload"/></svg></span><b>Drop files here</b><small>or click to browse</small></button>
+				<button class="asset" type="button" aria-pressed="true"><span class="asset__img art-nebula"><span class="asset__tick"><svg><use href="#i-check"/></svg></span></span><b>carina-nebula.jpg</b><small>2400 × 1350 · 1.8 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-orbit"></span><b>earth-from-orbit.jpg</b><small>3000 × 2000 · 2.4 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-1"><span class="asset__badge asset__badge--warn">No alt text</span></span><b>marlow-portrait.jpg</b><small>1600 × 2000 · 940 KB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-2"><span class="asset__badge">0:42</span></span><b>winter-teaser.mp4</b><small>1920 × 1080 · 18 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-4"></span><b>light-studies-4.png</b><small>2048 × 2048 · 3.1 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-3"><span class="asset__badge asset__badge--warn">No alt text</span></span><b>gallery-entrance.jpg</b><small>2400 × 1600 · 1.2 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img"><svg><use href="#i-doc"/></svg></span><b>press-kit-winter.pdf</b><small>12 pages · 4.6 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-5"></span><b>opening-night.jpg</b><small>2400 × 1600 · 1.6 MB</small></button>
+				<button class="asset" type="button" aria-pressed="false"><span class="asset__img art-6"></span><b>floor-plan.svg</b><small>Vector · 48 KB</small></button>
+			</div>
+		</section>
+
+		<aside class="card detail" aria-label="Selected asset">
+			<div class="detail__img art-nebula"><span class="detail__focus" title="Focal point"></span></div>
+			<div>
+				<h2>carina-nebula.jpg</h2>
+				<p class="muted small">Uploaded 12 Dec by Alex Vega</p>
+			</div>
+			<dl class="dl">
+				<dt>Type</dt><dd>JPEG image</dd>
+				<dt>Dimensions</dt><dd>2400 × 1350</dd>
+				<dt>Size</dt><dd>1.8 MB</dd>
+				<dt>Folder</dt><dd>Exhibitions</dd>
+			</dl>
+			<label class="field">
+				<span class="field__label">Alt text <span>58 / 125</span></span>
+				<textarea class="input" rows="2">Clouds of red and blue gas crossed by a dense field of stars</textarea>
+			</label>
+			<div>
+				<p class="field__label">Used in 2 entries</p>
+				<ul class="used">
+					<li><svg><use href="#i-doc"/></svg>Pale Blue Dot</li>
+					<li><svg><use href="#i-cal"/></svg>Winter exhibition</li>
+				</ul>
+			</div>
+			<a class="btn btn--block" href="cms-asset.html">Edit focal point and crops</a>
+			<div class="detail__actions">
+				<button class="btn" type="button"><svg><use href="#i-download"/></svg>Download</button>
+				<button class="btn" type="button">Replace</button>
+				<button class="btn btn--danger" type="button" aria-label="Delete"><svg><use href="#i-trash"/></svg></button>
+			</div>
+		</aside>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+</body>
+</html>

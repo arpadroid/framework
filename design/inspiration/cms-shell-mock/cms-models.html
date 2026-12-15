@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Models - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.models { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+.model-list { display: grid; gap: 2px; padding: 8px; }
+.model { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; }
+.model:hover { background: var(--fill); }
+.model[aria-current] { background: var(--accent-soft); }
+.model[aria-current] .tile { background: var(--accent); color: #fff; }
+.model small { display: block; color: var(--ink-3); font-size: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 10px; border-top: 1px solid var(--line); }
+.frow:hover { background: var(--surface-2); }
+.frow__grip { display: grid; padding: 0; border: 0; background: none; color: var(--ink-3); opacity: .55; cursor: grab; }
+.frow__name { flex: 1; min-width: 0; }
+.frow__name b { display: block; font-weight: 600; }
+.frow__type { flex: none; width: 110px; color: var(--ink-3); font-size: 13px; }
+.frow__flags { display: flex; flex-wrap: wrap; gap: 4px; flex: none; width: 200px; }
+.frow--add { justify-content: center; gap: 6px; width: 100%; height: 48px; border: 0; border-top: 1px dashed var(--line-2); border-radius: 0 0 16px 16px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; }
+.frow--add svg { width: 16px; height: 16px; }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.type { display: flex; align-items: center; gap: 10px; padding: 8px; border: 0; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--line); text-align: left; cursor: pointer; }
+.type:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.type small { display: block; color: var(--ink-3); font-size: 12px; }
+@media (max-width: 1180px) { .models { grid-template-columns: minmax(0, 1fr); } .frow__flags { display: none; } }
+</style>
+</head>
+<body data-page="models">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Content Models</h1>
+			<p>The structure every entry of a type must follow</p>
+		</div>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-plus"/></svg>New model</button>
+	</header>
+
+	<div class="models">
+		<nav class="card model-list" aria-label="Models">
+			<a class="model" href="#" aria-current="page"><span class="tile"><svg><use href="#i-doc"/></svg></span><span><b>Article</b><small>7 fields · 18 entries</small></span></a>
+			<a class="model" href="#"><span class="tile"><svg><use href="#i-users"/></svg></span><span><b>Artist</b><small>7 fields · 12 entries</small></span></a>
+			<a class="model" href="#"><span class="tile"><svg><use href="#i-image"/></svg></span><span><b>Artwork</b><small>11 fields · 96 entries</small></span></a>
+			<a class="model" href="#"><span class="tile"><svg><use href="#i-cal"/></svg></span><span><b>Exhibition</b><small>8 fields · 8 entries</small></span></a>
+			<a class="model" href="#"><span class="tile"><svg><use href="#i-layout"/></svg></span><span><b>Page</b><small>5 fields · 4 entries</small></span></a>
+		</nav>
+
+		<div class="stack">
+			<section class="card">
+				<div class="card__head">
+					<h2>Article <small class="mono">article</small></h2>
+					<button class="btn btn--sm" type="button">Settings</button>
+					<button class="btn btn--sm" type="button"><svg><use href="#i-eye"/></svg>Preview form</button>
+				</div>
+				<div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Title"><svg><use href="#i-grip"/></svg></button><span class="tile tile--blue"><svg><use href="#i-text"/></svg></span><span class="frow__name"><b>Title</b><span class="mono muted">title</span></span><span class="frow__type">Short text</span><span class="frow__flags"><span class="chip chip--plain">Required</span><span class="chip chip--plain chip--purple">Localized</span></span><button class="icon-btn" type="button" aria-label="Title options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Slug"><svg><use href="#i-grip"/></svg></button><span class="tile tile--blue"><svg><use href="#i-link"/></svg></span><span class="frow__name"><b>Slug</b><span class="mono muted">slug</span></span><span class="frow__type">Slug</span><span class="frow__flags"><span class="chip chip--plain">Required</span><span class="chip chip--plain">Unique</span></span><button class="icon-btn" type="button" aria-label="Slug options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Hero image"><svg><use href="#i-grip"/></svg></button><span class="tile tile--green"><svg><use href="#i-image"/></svg></span><span class="frow__name"><b>Hero image</b><span class="mono muted">heroImage</span></span><span class="frow__type">Media</span><span class="frow__flags"><span class="chip chip--plain">Images only</span></span><button class="icon-btn" type="button" aria-label="Hero image options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Tags"><svg><use href="#i-grip"/></svg></button><span class="tile tile--orange"><svg><use href="#i-nodes"/></svg></span><span class="frow__name"><b>Tags</b><span class="mono muted">tags</span></span><span class="frow__type">Reference</span><span class="frow__flags"><span class="chip chip--plain">Many</span></span><button class="icon-btn" type="button" aria-label="Tags options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Body"><svg><use href="#i-grip"/></svg></button><span class="tile tile--blue"><svg><use href="#i-list"/></svg></span><span class="frow__name"><b>Body</b><span class="mono muted">body</span></span><span class="frow__type">Rich text</span><span class="frow__flags"><span class="chip chip--plain">Required</span><span class="chip chip--plain chip--purple">Localized</span></span><button class="icon-btn" type="button" aria-label="Body options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Related entries"><svg><use href="#i-grip"/></svg></button><span class="tile tile--orange"><svg><use href="#i-nodes"/></svg></span><span class="frow__name"><b>Related entries</b><span class="mono muted">related</span></span><span class="frow__type">Reference</span><span class="frow__flags"><span class="chip chip--plain">Up to 3</span></span><button class="icon-btn" type="button" aria-label="Related entries options"><svg><use href="#i-dots"/></svg></button></div>
+					<div class="frow"><button class="frow__grip" type="button" aria-label="Reorder Publish date"><svg><use href="#i-grip"/></svg></button><span class="tile tile--purple"><svg><use href="#i-cal"/></svg></span><span class="frow__name"><b>Publish date</b><span class="mono muted">publishedAt</span></span><span class="frow__type">Date and time</span><span class="frow__flags"></span><button class="icon-btn" type="button" aria-label="Publish date options"><svg><use href="#i-dots"/></svg></button></div>
+					<button class="frow frow--add" type="button"><svg><use href="#i-plus"/></svg>Add field</button>
+				</div>
+			</section>
+
+			<div class="grid cols-2">
+				<section class="card">
+					<div class="card__head"><h2>Field types</h2></div>
+					<div class="card__body types">
+						<button class="type" type="button"><span class="tile tile--blue"><svg><use href="#i-text"/></svg></span><span><b>Text</b><small>Short or long</small></span></button>
+						<button class="type" type="button"><span class="tile tile--blue"><svg><use href="#i-list"/></svg></span><span><b>Rich text</b><small>Formatted body</small></span></button>
+						<button class="type" type="button"><span class="tile tile--green"><svg><use href="#i-image"/></svg></span><span><b>Media</b><small>Images, video</small></span></button>
+						<button class="type" type="button"><span class="tile tile--orange"><svg><use href="#i-nodes"/></svg></span><span><b>Reference</b><small>Link entries</small></span></button>
+						<button class="type" type="button"><span class="tile tile--purple"><svg><use href="#i-cal"/></svg></span><span><b>Date</b><small>Date and time</small></span></button>
+						<button class="type" type="button"><span class="tile"><svg><use href="#i-hash"/></svg></span><span><b>Number</b><small>Integer, decimal</small></span></button>
+						<button class="type" type="button"><span class="tile"><svg><use href="#i-toggle"/></svg></span><span><b>Boolean</b><small>Yes or no</small></span></button>
+						<button class="type" type="button"><span class="tile"><svg><use href="#i-code"/></svg></span><span><b>JSON</b><small>Raw object</small></span></button>
+					</div>
+				</section>
+				<section class="card">
+					<div class="card__head"><h2>API response</h2><button class="btn btn--sm" type="button"><svg><use href="#i-copy"/></svg>Copy</button></div>
+					<div class="card__body">
+<pre class="code">{
+  <span class="k">"title"</span>: <span class="s">"Pale Blue Dot"</span>,
+  <span class="k">"slug"</span>: <span class="s">"pale-blue-dot"</span>,
+  <span class="k">"heroImage"</span>: { <span class="k">"url"</span>: <span class="s">"…"</span>, <span class="k">"alt"</span>: <span class="s">"…"</span> },
+  <span class="k">"tags"</span>: [<span class="s">"space"</span>, <span class="s">"science"</span>],
+  <span class="k">"body"</span>: { <span class="k">"type"</span>: <span class="s">"doc"</span>, <span class="k">"content"</span>: [] },
+  <span class="k">"related"</span>: [{ <span class="k">"id"</span>: <span class="n">42</span> }],
+  <span class="k">"publishedAt"</span>: <span class="n">null</span>
+}</pre>
+					</div>
+				</section>
+			</div>
+		</div>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+</body>
+</html>

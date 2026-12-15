@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.page { max-width: none; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(232px, 1fr)); gap: 12px; align-items: start; padding-bottom: 8px; overflow-x: auto; }
+.col { display: grid; gap: 8px; align-content: start; min-height: 240px; padding: 8px; border-radius: 16px; background: rgba(0, 0, 0, .04); transition: background-color .15s, box-shadow .15s; }
+.col.is-over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.col__head { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 2px 0 6px; }
+.col__head h2 { font-size: inherit; font-weight: inherit; }
+.col__head b { margin-right: auto; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.col__head small { color: var(--ink-3); font-size: 12px; }
+.col__more { padding: 6px 8px; color: var(--ink-3); font-size: 13px; }
+.col__more:hover { color: var(--accent); }
+.col__none { padding: 24px 8px; color: var(--ink-3); font-size: 13px; text-align: center; }
+.kcard { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); cursor: grab; transition: border-color .15s, box-shadow .15s; }
+.kcard:hover { border-color: var(--line-2); box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 16px -8px rgba(0, 0, 0, .16); }
+.kcard.is-dragging { opacity: .4; }
+.kcard__img { aspect-ratio: 16 / 7; border-radius: 8px; }
+.kcard__top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+.kcard__title { justify-self: start; font-weight: 600; letter-spacing: -.01em; }
+.kcard__title:hover { color: var(--accent); }
+.kcard__foot { display: flex; align-items: center; gap: 10px; min-height: 26px; color: var(--ink-3); font-size: 12px; }
+.kcard__foot span:not(.avatar) { display: inline-flex; align-items: center; gap: 4px; }
+.kcard__foot svg { width: 14px; height: 14px; }
+.kcard__foot .avatar { margin-left: auto; }
+</style>
+</head>
+<body data-page="board">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Workflow</h1>
+			<p>26 entries in progress · 2 waiting on you</p>
+		</div>
+		<div class="seg" role="group" aria-label="Owner" id="owner">
+			<button type="button" aria-pressed="true" data-owner="all">Everyone</button>
+			<button type="button" aria-pressed="false" data-owner="mine">Mine</button>
+		</div>
+		<a class="btn" href="cms-content.html"><svg><use href="#i-list"/></svg>List view</a>
+		<a class="btn btn--primary" href="cms-editor.html"><svg><use href="#i-plus"/></svg>New entry</a>
+	</header>
+
+	<p class="muted small">Drag a card to change its status, or focus it and press ← or →. Drafts need an approval before they can be scheduled or published.</p>
+
+	<div class="board" id="board"></div>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+	const AV = ['av-a', 'AV', 'Alex Vega'];
+	const SO = ['av-b', 'SO', 'Sam Ortiz'];
+	const MK = ['av-c', 'MK', 'Mina Kato'];
+	/* total = entries in that status across the workspace; the board shows the most recent ones */
+	const COLS = [
+		{ id: 'draft', label: 'Draft', chip: '', total: 14 },
+		{ id: 'review', label: 'In review', chip: ' chip--orange', total: 5 },
+		{ id: 'scheduled', label: 'Scheduled', chip: ' chip--blue', total: 7 },
+		{ id: 'published', label: 'Published', chip: ' chip--green', total: 6, note: 'last 7 days' }
+	];
+	const cards = [
+		{ id: 'pbd', col: 'draft', title: 'Pale Blue Dot', type: 'Article', who: AV, art: 'art-nebula', note: ['purple', 'Winter exhibition'], meta: [['cal', 'Thu 17 Dec'], ['comment', '1']] },
+		{ id: 'ls5', col: 'draft', title: 'Light Studies No. 5', type: 'Artwork', who: SO, art: 'art-4' },
+		{ id: 'spring', col: 'draft', title: 'Spring programme', type: 'Exhibition', who: MK, meta: [['cal', 'Due 8 Jan']] },
+		{ id: 'faq', col: 'draft', title: 'Visitor FAQ', type: 'Page', who: AV, note: ['orange', 'Untouched for 34 days'] },
+		{ id: 'space', col: 'review', title: 'About Spaceflight', type: 'Article', who: SO, mine: true, note: ['orange', 'Waiting on you'], meta: [['comment', '1']] },
+		{ id: 'night', col: 'review', title: 'Night at the gallery', type: 'Article', who: SO, mine: true, art: 'art-5', note: ['orange', 'Waiting on you'] },
+		{ id: 'ls4', col: 'review', title: 'Light Studies No. 4', type: 'Artwork', who: AV, note: ['purple', 'Changed'], meta: [['eye', 'Mina Kato']] },
+		{ id: 'groups', col: 'review', title: 'Group visits', type: 'Page', who: MK, meta: [['eye', 'Sam Ortiz']] },
+		{ id: 'members', col: 'review', title: 'Membership', type: 'Page', who: MK, meta: [['eye', 'Sam Ortiz']] },
+		{ id: 'hours', col: 'scheduled', title: 'Holiday opening hours', type: 'Page', who: MK, meta: [['clock', 'Today, 16:00']] },
+		{ id: 'winter', col: 'scheduled', title: 'Winter exhibition', type: 'Exhibition', who: MK, art: 'art-2', note: ['purple', 'Release · 12'], meta: [['clock', 'Thu 17 Dec, 09:00']] },
+		{ id: 'autumn', col: 'scheduled', title: 'Autumn programme', type: 'Exhibition', who: MK, note: ['orange', 'Unpublish'], meta: [['clock', 'Fri 18 Dec, 12:00']] },
+		{ id: 'evening', col: 'scheduled', title: 'Members’ evening', type: 'Page', who: SO, meta: [['clock', 'Mon 21 Dec, 10:00']] },
+		{ id: 'conflict', col: 'published', title: 'No Conflict in Outer Space', type: 'Article', who: SO, art: 'art-orbit', meta: [['check', 'Yesterday']] },
+		{ id: 'news', col: 'published', title: 'Newsletter landing', type: 'Page', who: MK, meta: [['check', 'Thu 10 Dec']] },
+		{ id: 'marlow', col: 'published', title: 'Artist profile: Ines Marlow', type: 'Artist', who: SO, art: 'art-1', meta: [['check', 'Tue 8 Dec']] }
+	];
+	const board = document.getElementById('board');
+	const col = (id) => COLS.find((c) => c.id === id);
+	let owner = 'all';
+	let dragging = null;
+
+	function render(focusId) {
+		board.innerHTML = COLS.map((c) => {
+			const all = cards.filter((x) => x.col === c.id);
+			const visible = all.filter((x) => owner === 'all' || x.who === AV || x.mine);
+			const more = owner === 'all' ? c.total - all.length : 0;
+			return `<section class="col" data-col="${c.id}" aria-label="${c.label}">
+				<div class="col__head"><h2><span class="chip${c.chip}">${c.label}</span></h2><b>${owner === 'all' ? c.total : visible.length}</b>${c.note ? `<small>${c.note}</small>` : ''}${c.id === 'draft' ? `<a class="icon-btn" href="cms-editor.html" aria-label="New draft">${icon('plus')}</a>` : ''}</div>
+				${visible.map((x) => `<article class="kcard" draggable="true" tabindex="0" data-id="${x.id}" aria-label="${x.title}, ${x.type}, ${c.label}">
+					${x.art ? `<span class="kcard__img ${x.art}"></span>` : ''}
+					<p class="kcard__top">${x.type}${x.note ? `<span class="chip chip--plain chip--${x.note[0]}">${x.note[1]}</span>` : ''}</p>
+					<a class="kcard__title" href="cms-editor.html" draggable="false">${x.title}</a>
+					<p class="kcard__foot">${(x.meta || []).map((m) => `<span>${icon(m[0])}${m[1]}</span>`).join('')}<span class="avatar ${x.who[0]}" title="${x.who[2]}">${x.who[1]}</span></p>
+				</article>`).join('') || '<p class="col__none">Nothing of yours here</p>'}
+				${more > 0 ? `<a class="col__more" href="cms-content.html">${more} more in Content</a>` : ''}
+			</section>`;
+		}).join('');
+		if (focusId) { const el = board.querySelector(`[data-id="${focusId}"]`); if (el) el.focus(); }
+	}
+
+	function move(id, to, keepFocus) {
+		const card = cards.find((x) => x.id === id);
+		const from = card.col;
+		if (from === to) return;
+		if (from === 'draft' && to !== 'review') {
+			cmsToast(`“${card.title}” needs an approval before it can be ${to === 'scheduled' ? 'scheduled' : 'published'}`, { tone: 'error' });
+			return;
+		}
+		const index = cards.indexOf(card);
+		const place = (target, at) => {
+			col(card.col).total--;
+			col(target).total++;
+			cards.splice(cards.indexOf(card), 1);
+			cards.splice(at, 0, card);
+			card.col = target;
+			render(keepFocus ? id : null);
+		};
+		place(to, 0);
+		cmsToast(`Moved “${card.title}” to ${col(to).label}`, { action: 'Undo', onAction: () => place(from, index) });
+	}
+
+	board.addEventListener('dragstart', (e) => {
+		const el = e.target.closest('.kcard');
+		if (!el) return;
+		dragging = el.dataset.id;
+		e.dataTransfer.setData('text/plain', dragging);
+		e.dataTransfer.effectAllowed = 'move';
+		el.classList.add('is-dragging');
+	});
+	board.addEventListener('dragend', () => {
+		dragging = null;
+		board.querySelectorAll('.is-dragging, .is-over').forEach((el) => el.classList.remove('is-dragging', 'is-over'));
+	});
+	board.addEventListener('dragover', (e) => {
+		const target = e.target.closest('.col');
+		if (!target || !dragging) return;
+		e.preventDefault();
+		board.querySelectorAll('.is-over').forEach((el) => { if (el !== target) el.classList.remove('is-over'); });
+		target.classList.add('is-over');
+	});
+	board.addEventListener('drop', (e) => {
+		const target = e.target.closest('.col');
+		if (!target || !dragging) return;
+		e.preventDefault();
+		move(dragging, target.dataset.col);
+	});
+	board.addEventListener('keydown', (e) => {
+		if (!e.target.classList.contains('kcard') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+		e.preventDefault();
+		const card = cards.find((x) => x.id === e.target.dataset.id);
+		const next = COLS[COLS.findIndex((c) => c.id === card.col) + (e.key === 'ArrowRight' ? 1 : -1)];
+		if (next) move(card.id, next.id, true);
+	});
+	document.getElementById('owner').addEventListener('click', (e) => {
+		const button = e.target.closest('button');
+		if (button) { owner = button.dataset.owner; render(); }
+	});
+	render();
+})();
+</script>
+</body>
+</html>

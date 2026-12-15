@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview - CMS</title>
+<link rel="stylesheet" href="cms.css">
+</head>
+<body data-page="overview">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Overview</h1>
+			<p>Monday 14 December · 3 things need your attention</p>
+		</div>
+		<a class="btn" href="cms-media.html"><svg><use href="#i-upload"/></svg>Upload media</a>
+		<a class="btn btn--primary" href="cms-editor.html"><svg><use href="#i-plus"/></svg>New entry</a>
+	</header>
+
+	<section class="grid cols-4" aria-label="Content status">
+		<a class="card stat" href="cms-content.html">
+			<span class="stat__label"><span class="chip chip--green">Published</span></span>
+			<strong class="stat__value">112</strong>
+			<span class="stat__meta"><span class="up">+6</span> this week</span>
+		</a>
+		<a class="card stat" href="cms-content.html">
+			<span class="stat__label"><span class="chip">Draft</span></span>
+			<strong class="stat__value">14</strong>
+			<span class="stat__meta">3 untouched for 30 days</span>
+		</a>
+		<a class="card stat" href="cms-content.html">
+			<span class="stat__label"><span class="chip chip--orange">In review</span></span>
+			<strong class="stat__value">5</strong>
+			<span class="stat__meta">2 waiting on you</span>
+		</a>
+		<a class="card stat" href="cms-publishing.html">
+			<span class="stat__label"><span class="chip chip--blue">Scheduled</span></span>
+			<strong class="stat__value">7</strong>
+			<span class="stat__meta">Next today at 16:00</span>
+		</a>
+	</section>
+
+	<div class="grid split">
+		<div class="stack">
+			<section class="card">
+				<div class="card__head"><h2>Needs your attention</h2><a class="btn btn--sm btn--quiet" href="cms-inbox.html">Inbox</a></div>
+				<ul>
+					<li class="row">
+						<span class="tile tile--orange"><svg><use href="#i-eye"/></svg></span>
+						<div class="row__main"><p class="row__title">Review requested on “About Spaceflight”</p><p class="row__meta">Sam Ortiz · 2 hours ago</p></div>
+						<a class="btn btn--sm" href="cms-editor.html">Review</a>
+					</li>
+					<li class="row">
+						<span class="tile tile--red"><svg><use href="#i-alert"/></svg></span>
+						<div class="row__main"><p class="row__title">Deploy hook failed 3 times</p><p class="row__meta">Production site · last attempt 09:42</p></div>
+						<a class="btn btn--sm" href="cms-integrations.html">View log</a>
+					</li>
+					<li class="row">
+						<span class="tile tile--purple"><svg><use href="#i-globe"/></svg></span>
+						<div class="row__main"><p class="row__title">“Ines Marlow” is missing a Spanish translation</p><p class="row__meta">Blocks the Winter exhibition release on Thursday</p></div>
+						<a class="btn btn--sm" href="cms-localization.html">Open</a>
+					</li>
+				</ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Recently edited</h2><a class="btn btn--sm btn--quiet" href="cms-content.html">All content</a></div>
+				<div class="table-wrap">
+					<table class="table">
+						<thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Edited by</th><th>Updated</th></tr></thead>
+						<tbody>
+							<tr><td><a class="cell-title" href="cms-editor.html"><b>Pale Blue Dot</b></a></td><td>Article</td><td><span class="chip">Draft</span></td><td><span class="avatar av-a" title="Alex Vega">AV</span></td><td class="muted">12 seconds ago</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><b>About Spaceflight</b></a></td><td>Article</td><td><span class="chip chip--orange">In review</span></td><td><span class="avatar av-b" title="Sam Ortiz">SO</span></td><td class="muted">2 hours ago</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><b>Holiday opening hours</b></a></td><td>Page</td><td><span class="chip chip--blue">Scheduled</span></td><td><span class="avatar av-c" title="Mina Kato">MK</span></td><td class="muted">Yesterday</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><b>No Conflict in Outer Space</b></a></td><td>Article</td><td><span class="chip chip--green">Published</span></td><td><span class="avatar av-b" title="Sam Ortiz">SO</span></td><td class="muted">Yesterday</td></tr>
+							<tr><td><a class="cell-title" href="cms-editor.html"><b>Light Studies No. 4</b></a></td><td>Artwork</td><td><span class="chip chip--purple">Changed</span></td><td><span class="avatar av-a" title="Alex Vega">AV</span></td><td class="muted">11 Dec</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+
+		<div class="stack">
+			<section class="card">
+				<div class="card__head"><h2>This week</h2><a class="btn btn--sm btn--quiet" href="cms-publishing.html">Calendar</a></div>
+				<ul>
+					<li class="rows__label">Today</li>
+					<li class="row"><span class="row__lead">16:00</span><div class="row__main"><p class="row__title">Holiday opening hours</p><p class="row__meta">Page</p></div><span class="chip chip--blue">Publish</span></li>
+					<li class="rows__label">Thursday 17 December</li>
+					<li class="row"><span class="row__lead">09:00</span><div class="row__main"><p class="row__title">Winter exhibition</p><p class="row__meta">10 of 12 entries ready</p></div><span class="chip chip--purple">Release</span></li>
+					<li class="rows__label">Friday 18 December</li>
+					<li class="row"><span class="row__lead">12:00</span><div class="row__main"><p class="row__title">Autumn programme</p><p class="row__meta">Exhibition</p></div><span class="chip chip--orange">Unpublish</span></li>
+				</ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Activity</h2></div>
+				<ul>
+					<li class="row"><span class="avatar av-b">SO</span><div class="row__main"><p>Sam Ortiz requested a review on <b>About Spaceflight</b></p><p class="row__meta">2 hours ago</p></div></li>
+					<li class="row"><span class="avatar av-a">AV</span><div class="row__main"><p>Alex Vega replaced the hero image on <b>Pale Blue Dot</b></p><p class="row__meta">2 hours ago</p></div></li>
+					<li class="row"><span class="avatar av-c">MK</span><div class="row__main"><p>Mina Kato scheduled <b>Holiday opening hours</b></p><p class="row__meta">Yesterday</p></div></li>
+				</ul>
+			</section>
+		</div>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+</body>
+</html>

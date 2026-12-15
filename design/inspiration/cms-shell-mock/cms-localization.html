@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Localization - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.locale-card { display: grid; gap: 10px; padding: 18px 20px; }
+.locale-card__head { display: flex; align-items: center; gap: 10px; }
+.locale-card__head b { margin-right: auto; font-weight: 600; }
+.locale-card strong { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.matrix th:not(:first-child), .matrix td:not(:first-child) { width: 72px; text-align: center; }
+.st { width: 24px; height: 24px; padding: 5px; border-radius: 50%; vertical-align: middle; stroke-width: 2.2; }
+.st--done { background: var(--green-soft); color: var(--green); }
+.st--stale { background: var(--orange-soft); color: var(--orange); }
+.st--wip { background: var(--accent-soft); color: var(--accent); }
+.st--none { padding: 4px; border: 1px dashed var(--line-2); color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .st { width: 20px; height: 20px; padding: 4px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pair > div { display: grid; gap: 12px; align-content: start; padding: 4px 20px 20px; }
+.pair > div + div { border-left: 1px solid var(--line); }
+.pair p.source { padding: 8px 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.suggest { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); font-size: 13px; }
+.suggest p { flex: 1; color: var(--ink); }
+.suggest svg { margin-top: 1px; }
+</style>
+</head>
+<body data-page="localization">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Localization</h1>
+			<p>4 locales · English is the source language</p>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-plus"/></svg>Add locale</button>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-send"/></svg>Request translations</button>
+	</header>
+
+	<section class="grid cols-4" aria-label="Translation coverage">
+		<div class="card locale-card"><div class="locale-card__head"><span class="tile">EN</span><b>English</b><span class="chip chip--plain">Source</span></div><strong>100%</strong><span class="bar"><i style="width:100%"></i></span><span class="muted small">138 of 138 entries</span></div>
+		<div class="card locale-card"><div class="locale-card__head"><span class="tile">ES</span><b>Spanish</b></div><strong>82%</strong><span class="bar"><i style="width:82%"></i></span><span class="muted small">113 of 138 entries</span></div>
+		<div class="card locale-card"><div class="locale-card__head"><span class="tile">FR</span><b>French</b></div><strong>64%</strong><span class="bar"><i style="width:64%"></i></span><span class="muted small">88 of 138 entries</span></div>
+		<div class="card locale-card"><div class="locale-card__head"><span class="tile">JA</span><b>Japanese</b><span class="chip chip--plain chip--blue">New</span></div><strong>12%</strong><span class="bar"><i style="width:12%"></i></span><span class="muted small">17 of 138 entries</span></div>
+	</section>
+
+	<div class="grid split">
+		<section class="card">
+			<div class="toolbar">
+				<label class="search"><svg><use href="#i-search"/></svg><input class="input" type="search" placeholder="Filter entries" aria-label="Filter entries"></label>
+				<button class="pill pill--on" type="button">Needs work<svg><use href="#i-x"/></svg></button>
+				<button class="pill" type="button"><svg><use href="#i-plus"/></svg>Model</button>
+			</div>
+			<div class="table-wrap">
+				<table class="table matrix">
+					<thead><tr><th>Entry</th><th>EN</th><th>ES</th><th>FR</th><th>JA</th></tr></thead>
+					<tbody id="matrix"></tbody>
+				</table>
+			</div>
+			<div class="legend">
+				<span><svg class="st st--done"><use href="#i-check"/></svg>Translated</span>
+				<span><svg class="st st--wip"><use href="#i-pen"/></svg>In progress</span>
+				<span><svg class="st st--stale"><use href="#i-refresh"/></svg>Source changed</span>
+				<span><svg class="st st--none"><use href="#i-plus"/></svg>Missing</span>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2>Translation queue</h2></div>
+			<ul>
+				<li class="row"><span class="tile">ES</span><div class="row__main"><p class="row__title">Spanish · 25 entries</p><p class="row__meta">Lucía Reyes · due 16 Dec</p></div><span class="avatar av-d" title="Lucía Reyes">LR</span></li>
+				<li class="row"><span class="tile">FR</span><div class="row__main"><p class="row__title">French · 50 entries</p><p class="row__meta">Nobody assigned</p></div><button class="btn btn--sm" type="button">Assign</button></li>
+				<li class="row"><span class="tile">JA</span><div class="row__main"><p class="row__title">Japanese · 121 entries</p><p class="row__meta">Machine drafts to review</p></div><button class="btn btn--sm" type="button">Review</button></li>
+			</ul>
+		</section>
+	</div>
+
+	<div class="section"><h2>Side by side</h2><p class="muted">Pale Blue Dot · Spanish · 1 of 2 fields</p></div>
+	<section class="card">
+		<div class="pair">
+			<div>
+				<div class="card__head" style="padding-inline:0"><h2>English <small>Source</small></h2></div>
+				<div class="field"><span class="field__label">Title</span><p class="source">Pale Blue Dot</p></div>
+				<div class="field"><span class="field__label">Body</span><p class="source">Look again at that dot. That’s here. That’s home. That’s us.</p></div>
+			</div>
+			<div>
+				<div class="card__head" style="padding-inline:0"><h2>Spanish</h2><span class="chip chip--blue">In progress</span></div>
+				<label class="field"><span class="field__label">Title</span><input class="input" type="text" lang="es" value="Un punto azul pálido"></label>
+				<label class="field"><span class="field__label">Body</span><textarea class="input" rows="2" lang="es" placeholder="Add a translation"></textarea></label>
+				<div class="suggest"><svg><use href="#i-sparkle"/></svg><p lang="es">Mira de nuevo ese punto. Eso es aquí. Eso es nuestro hogar. Eso somos nosotros.</p><button class="btn btn--sm" type="button">Use suggestion</button></div>
+			</div>
+		</div>
+	</section>
+</div>
+</main>
+<script src="cms.js"></script>
+<script>
+(function () {
+	/* d = translated, w = in progress, s = source changed, n = missing */
+	const ROWS = [
+		['Pale Blue Dot', 'Article', 'dwnn'],
+		['About Spaceflight', 'Article', 'dnnn'],
+		['Winter exhibition', 'Exhibition', 'ddwn'],
+		['Ines Marlow', 'Artist', 'dndn'],
+		['No Conflict in Outer Space', 'Article', 'ddsn'],
+		['Holiday opening hours', 'Page', 'dddw'],
+		['Light Studies No. 4', 'Artwork', 'dsdn']
+	];
+	const STATES = { d: ['done', 'check', 'Translated'], w: ['wip', 'pen', 'In progress'], s: ['stale', 'refresh', 'Source changed'], n: ['none', 'plus', 'Missing'] };
+	document.getElementById('matrix').innerHTML = ROWS.map((row) => '<tr><td><a class="cell-title" href="cms-editor.html"><span><b>' + row[0] + '</b><small>' + row[1] + '</small></span></a></td>' + row[2].split('').map((code) => {
+		const state = STATES[code];
+		return '<td><svg class="st st--' + state[0] + '" role="img" aria-label="' + state[2] + '"><use href="#i-' + state[1] + '"/></svg></td>';
+	}).join('') + '</tr>').join('');
+})();
+</script>
+</body>
+</html>

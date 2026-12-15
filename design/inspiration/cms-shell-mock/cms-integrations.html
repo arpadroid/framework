@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrations - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.app-card { display: grid; gap: 12px; padding: 18px 20px; }
+.app-card__head { display: flex; align-items: center; gap: 12px; }
+.app-card__head div { flex: 1; min-width: 0; }
+.app-card__head b { display: block; font-weight: 600; }
+.app-card__head small { color: var(--ink-3); font-size: 12px; }
+.app-card p { color: var(--ink-2); font-size: 13px; }
+.app-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.log { display: grid; gap: 2px; padding: 0 20px 20px; }
+.log li { display: grid; grid-template-columns: 64px 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.log li:first-child { border-top: 0; }
+.code-ok { color: var(--green); font-weight: 600; }
+.code-bad { color: var(--red); font-weight: 600; }
+</style>
+</head>
+<body data-page="integrations">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Integrations</h1>
+			<p>5 connected apps · 1 webhook is failing</p>
+		</div>
+		<button class="btn" type="button"><svg><use href="#i-key"/></svg>New API key</button>
+		<button class="btn btn--primary" type="button"><svg><use href="#i-plus"/></svg>Add integration</button>
+	</header>
+
+	<section class="grid cols-3" aria-label="Apps">
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg tile--blue"><svg><use href="#i-bolt"/></svg></span><div><b>Production site</b><small>Deploy hook</small></div><input class="switch" type="checkbox" checked aria-label="Production site enabled"></div>
+			<p>Rebuilds the public site whenever an entry is published or unpublished.</p>
+			<div class="app-card__foot"><span class="chip chip--red">Failing</span><button class="btn btn--sm" type="button">Configure</button></div>
+		</div>
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg tile--green"><svg><use href="#i-search"/></svg></span><div><b>Site search</b><small>Search index</small></div><input class="switch" type="checkbox" checked aria-label="Site search enabled"></div>
+			<p>Keeps the search index in step with published entries and their translations.</p>
+			<div class="app-card__foot"><span class="chip chip--green">Healthy</span><button class="btn btn--sm" type="button">Configure</button></div>
+		</div>
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg tile--purple"><svg><use href="#i-globe"/></svg></span><div><b>Translation service</b><small>Localization</small></div><input class="switch" type="checkbox" checked aria-label="Translation service enabled"></div>
+			<p>Sends entries out for translation and writes the results back as drafts.</p>
+			<div class="app-card__foot"><span class="chip chip--green">Healthy</span><button class="btn btn--sm" type="button">Configure</button></div>
+		</div>
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg tile--orange"><svg><use href="#i-comment"/></svg></span><div><b>Team chat</b><small>Notifications</small></div><input class="switch" type="checkbox" checked aria-label="Team chat enabled"></div>
+			<p>Posts to a channel when a review is requested or a release goes live.</p>
+			<div class="app-card__foot"><span class="chip chip--green">Healthy</span><button class="btn btn--sm" type="button">Configure</button></div>
+		</div>
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg tile--blue"><svg><use href="#i-chart"/></svg></span><div><b>Analytics</b><small>Insights</small></div><input class="switch" type="checkbox" checked aria-label="Analytics enabled"></div>
+			<p>Brings page views and read time into the Insights screen.</p>
+			<div class="app-card__foot"><span class="chip chip--green">Healthy</span><button class="btn btn--sm" type="button">Configure</button></div>
+		</div>
+		<div class="card app-card">
+			<div class="app-card__head"><span class="tile tile--lg"><svg><use href="#i-video"/></svg></span><div><b>Video hosting</b><small>Media</small></div><input class="switch" type="checkbox" aria-label="Video hosting enabled"></div>
+			<p>Transcodes uploaded video and serves it from a streaming host.</p>
+			<div class="app-card__foot"><span class="chip">Off</span><button class="btn btn--sm" type="button">Connect</button></div>
+		</div>
+	</section>
+
+	<div class="grid split">
+		<section class="card">
+			<div class="card__head"><h2>Webhooks</h2><button class="btn btn--sm" type="button"><svg><use href="#i-plus"/></svg>Add webhook</button></div>
+			<div class="table-wrap">
+				<table class="table">
+					<thead><tr><th>Name</th><th>Events</th><th>Last delivery</th><th>Status</th><th><span hidden>Actions</span></th></tr></thead>
+					<tbody>
+						<tr><td><span class="cell-title"><span><b>Production deploy</b><small class="mono">POST https://hooks.example.com/deploy</small></span></span></td><td>Publish, unpublish</td><td class="muted">Today, 09:42</td><td><span class="chip chip--red">3 failures</span></td><td><button class="btn btn--sm" type="button"><svg><use href="#i-refresh"/></svg>Retry</button></td></tr>
+						<tr><td><span class="cell-title"><span><b>Search reindex</b><small class="mono">POST https://hooks.example.com/search</small></span></span></td><td>Publish, unpublish, delete</td><td class="muted">Today, 09:40</td><td><span class="chip chip--green">Delivered</span></td><td><button class="icon-btn" type="button" aria-label="More actions for Search reindex"><svg><use href="#i-dots"/></svg></button></td></tr>
+						<tr><td><span class="cell-title"><span><b>Review requested</b><small class="mono">POST https://hooks.example.com/chat</small></span></span></td><td>Workflow change</td><td class="muted">2 hours ago</td><td><span class="chip chip--green">Delivered</span></td><td><button class="icon-btn" type="button" aria-label="More actions for Review requested"><svg><use href="#i-dots"/></svg></button></td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2>Production deploy <small>last deliveries</small></h2></div>
+			<ul class="log">
+				<li><span class="muted">09:42</span><span class="code-bad">504</span><span>Gateway timeout</span><span class="muted">3rd try</span></li>
+				<li><span class="muted">09:41</span><span class="code-bad">504</span><span>Gateway timeout</span><span class="muted">2nd try</span></li>
+				<li><span class="muted">09:40</span><span class="code-bad">504</span><span>Gateway timeout</span><span class="muted">1st try</span></li>
+				<li><span class="muted">Fri 16:02</span><span class="code-ok">200</span><span>Build started</span><span class="muted">412 ms</span></li>
+			</ul>
+		</section>
+	</div>
+
+	<div class="section"><h2>API keys</h2><p class="muted">Keys are shown once, when they are created</p></div>
+	<section class="card">
+		<div class="table-wrap">
+			<table class="table">
+				<thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Created</th><th>Last used</th><th><span hidden>Actions</span></th></tr></thead>
+				<tbody>
+					<tr><td><b>Website (read)</b></td><td class="mono">cms_live_••••••••4f2a</td><td><span class="chip chip--plain">Read published</span></td><td class="muted">3 Mar</td><td class="muted">1 minute ago</td><td><button class="btn btn--sm btn--quiet btn--danger" type="button">Revoke</button></td></tr>
+					<tr><td><b>Preview</b></td><td class="mono">cms_prev_••••••••91c0</td><td><span class="chip chip--plain chip--orange">Read drafts</span></td><td class="muted">3 Mar</td><td class="muted">12 minutes ago</td><td><button class="btn btn--sm btn--quiet btn--danger" type="button">Revoke</button></td></tr>
+					<tr><td><b>Import script</b></td><td class="mono">cms_mgmt_••••••••d7e3</td><td><span class="chip chip--plain chip--red">Read and write</span></td><td class="muted">18 Sep</td><td class="muted">86 days ago</td><td><button class="btn btn--sm btn--quiet btn--danger" type="button">Revoke</button></td></tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</div>
+</main>
+<script src="cms.js"></script>
+</body>
+</html>

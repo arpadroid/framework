@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pale Blue Dot - CMS</title>
+<link rel="stylesheet" href="cms.css">
+<style>
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.form { display: grid; gap: 24px; padding: 24px; }
+.input--title { height: 48px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.group { display: flex; align-items: center; height: 34px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
+.group span { padding-left: 12px; color: var(--ink-3); }
+.group input { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 1px; border: 0; outline: 0; background: none; }
+.group:focus-within, .tokens:focus-within, .rte:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px rgba(0, 102, 204, .2); }
+.media-field { display: flex; gap: 16px; padding: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.media-field__img { flex: none; width: 176px; aspect-ratio: 16 / 9; border-radius: 8px; }
+.media-field__body { display: grid; gap: 8px; flex: 1; min-width: 0; align-content: start; }
+.media-field__actions { display: flex; gap: 6px; }
+.tokens { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 34px; padding: 5px 6px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.token { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 2px 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 500; }
+.token button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.token svg { width: 12px; height: 12px; }
+.tokens input { flex: 1; min-width: 80px; height: 24px; border: 0; outline: 0; background: none; }
+.rte { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.rte__bar { display: flex; align-items: center; gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; background: var(--surface-2); }
+.rte__bar .icon-btn { width: 28px; height: 28px; font-weight: 700; }
+.rte__bar .btn { margin-right: 4px; }
+.rte__sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line-2); }
+.rte__body { min-height: 200px; padding: 18px 20px; outline: 0; font-size: 16px; line-height: 1.65; }
+.rte__body p + p { margin-top: 1em; }
+.rte__body mark { border-bottom: 2px solid #ffcc00; border-radius: 2px; background: rgba(255, 204, 0, .3); color: inherit; }
+.rte__foot { display: flex; gap: 16px; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+.ref { display: flex; align-items: center; gap: 12px; padding: 8px 6px 8px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.ref + .ref { margin-top: 6px; }
+.add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 40px; margin-top: 6px; border: 1px dashed var(--line-2); border-radius: 10px; background: none; color: var(--ink-2); font-weight: 500; cursor: pointer; }
+.add:hover { background: var(--fill); }
+.add svg { width: 16px; height: 16px; }
+.checks { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.checks li { display: flex; gap: 8px; }
+.checks svg { width: 16px; height: 16px; margin-top: 1px; color: var(--green); }
+.checks .warn svg { color: var(--orange); }
+.locale { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.locale + .locale { margin-top: 12px; }
+.locale .bar { grid-column: 1 / -1; }
+.serp { padding: 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.serp small { color: var(--ink-3); font-size: 12px; }
+.serp b { display: block; margin: 2px 0; color: #1a0dab; font-size: 16px; font-weight: 500; }
+.serp p { color: var(--ink-2); font-size: 13px; }
+.comment { display: flex; gap: 10px; }
+.comment p { font-size: 13px; }
+@media (max-width: 1180px) { .editor { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="content" data-crumbs="Content > Articles > Pale Blue Dot">
+<main class="main">
+<div class="page">
+	<header class="page-head">
+		<div class="page-head__text">
+			<h1>Pale Blue Dot <span class="chip">Draft</span></h1>
+			<p>Article · Saved 12 seconds ago</p>
+		</div>
+		<span class="avatars" title="Alex Vega and Sam Ortiz are editing"><span class="avatar avatar--lg av-a">AV</span><span class="avatar avatar--lg av-b">SO</span></span>
+		<a class="btn" href="cms-preview.html"><svg><use href="#i-eye"/></svg>Preview</a>
+		<button class="btn btn--primary" type="button">Publish<svg><use href="#i-chev"/></svg></button>
+	</header>
+
+	<nav class="tabs" aria-label="Entry sections">
+		<a class="tab" href="#" aria-current="page">Content</a>
+		<a class="tab" href="#">SEO</a>
+		<a class="tab" href="#">Translations <span>2</span></a>
+		<a class="tab" href="cms-history.html">History</a>
+	</nav>
+
+	<div class="editor">
+		<form class="card form">
+			<label class="field">
+				<span class="field__label">Title <span>13 / 60</span></span>
+				<input class="input input--title" type="text" value="Pale Blue Dot">
+			</label>
+
+			<div class="field">
+				<label class="field__label" for="slug">Slug</label>
+				<div class="group"><span>/articles/</span><input id="slug" type="text" value="pale-blue-dot"></div>
+				<p class="field__hint">Changing a published slug creates a redirect automatically.</p>
+			</div>
+
+			<div class="field">
+				<span class="field__label">Hero image</span>
+				<div class="media-field">
+					<div class="media-field__img art-nebula"></div>
+					<div class="media-field__body">
+						<p><b>carina-nebula.jpg</b> <span class="muted small">2400 × 1350 · 1.8 MB</span></p>
+						<input class="input" type="text" value="Clouds of red and blue gas crossed by a dense field of stars" aria-label="Alt text">
+						<div class="media-field__actions"><button class="btn btn--sm" type="button">Replace</button><button class="btn btn--sm" type="button">Set focal point</button><button class="btn btn--sm btn--quiet btn--danger" type="button">Remove</button></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="field">
+				<label class="field__label" for="tags">Tags</label>
+				<div class="tokens">
+					<span class="token">Space<button type="button" aria-label="Remove Space"><svg><use href="#i-x"/></svg></button></span>
+					<span class="token">Science<button type="button" aria-label="Remove Science"><svg><use href="#i-x"/></svg></button></span>
+					<input id="tags" type="text" placeholder="Add a tag">
+				</div>
+			</div>
+
+			<div class="field">
+				<span class="field__label" id="body-label">Body</span>
+				<div class="rte">
+					<div class="rte__bar" role="toolbar" aria-label="Formatting">
+						<button class="btn btn--sm" type="button">Paragraph<svg><use href="#i-chev"/></svg></button>
+						<button class="icon-btn" type="button" aria-label="Bold">B</button>
+						<button class="icon-btn" type="button" aria-label="Italic"><i>I</i></button>
+						<button class="icon-btn" type="button" aria-label="Link"><svg><use href="#i-link"/></svg></button>
+						<span class="rte__sep"></span>
+						<button class="icon-btn" type="button" aria-label="List"><svg><use href="#i-list"/></svg></button>
+						<button class="icon-btn" type="button" aria-label="Image"><svg><use href="#i-image"/></svg></button>
+						<button class="icon-btn" type="button" aria-label="Code"><svg><use href="#i-code"/></svg></button>
+						<span class="rte__sep"></span>
+						<button class="icon-btn" type="button" aria-label="Comment"><svg><use href="#i-comment"/></svg></button>
+					</div>
+					<div class="rte__body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label">
+						<p>Look again at that dot. That’s here. That’s home. That’s us.</p>
+						<p>The Earth is <mark>a very small stage in a vast cosmic arena</mark>.</p>
+					</div>
+					<div class="rte__foot"><span>24 words</span><span>1 comment</span></div>
+				</div>
+			</div>
+
+			<div class="field">
+				<span class="field__label">Related entries <span>2 of 3</span></span>
+				<div>
+					<div class="ref"><span class="thumb art-orbit"></span><div class="row__main"><p class="row__title">No Conflict in Outer Space</p><p class="row__meta">Article</p></div><span class="chip chip--green">Published</span><button class="icon-btn" type="button" aria-label="Remove No Conflict in Outer Space"><svg><use href="#i-x"/></svg></button></div>
+					<div class="ref"><span class="thumb art-5"></span><div class="row__main"><p class="row__title">About Spaceflight</p><p class="row__meta">Article</p></div><span class="chip chip--orange">In review</span><button class="icon-btn" type="button" aria-label="Remove About Spaceflight"><svg><use href="#i-x"/></svg></button></div>
+					<button class="add" type="button"><svg><use href="#i-plus"/></svg>Link an entry</button>
+				</div>
+			</div>
+		</form>
+
+		<aside class="stack" aria-label="Entry details">
+			<section class="card card--pad">
+				<dl class="dl">
+					<dt>Status</dt><dd><span class="chip">Draft</span></dd>
+					<dt>Publish on</dt><dd>Thu 17 Dec, 09:00</dd>
+					<dt>Release</dt><dd>Winter exhibition</dd>
+					<dt>Author</dt><dd>Alex Vega</dd>
+				</dl>
+				<ul class="checks" aria-label="Checks before publishing">
+					<li><svg><use href="#i-check"/></svg>Hero image has alt text</li>
+					<li><svg><use href="#i-check"/></svg>SEO description is set</li>
+					<li class="warn"><svg><use href="#i-alert"/></svg>Spanish translation is 60% complete</li>
+				</ul>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Localization</h2><a class="btn btn--sm btn--quiet" href="cms-localization.html">Translate</a></div>
+				<div class="card__body">
+					<div class="locale"><span>English</span><span class="muted small">100%</span><span class="bar"><i style="width:100%"></i></span></div>
+					<div class="locale"><span>Spanish</span><span class="muted small">60%</span><span class="bar"><i style="width:60%"></i></span></div>
+					<div class="locale"><span>French</span><span class="muted small">0%</span><span class="bar"><i style="width:0"></i></span></div>
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Search preview</h2></div>
+				<div class="card__body">
+					<div class="serp">
+						<small>example.com › articles › pale-blue-dot</small>
+						<b>Pale Blue Dot</b>
+						<p>A short reflection on a photograph of Earth taken from the edge of the solar system.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2>Comments <small>1</small></h2></div>
+				<div class="card__body comment">
+					<span class="avatar av-b">SO</span>
+					<div><p><b>Sam Ortiz</b> <span class="muted">2h ago</span></p><p>Can we check this line against the source before it goes out?</p></div>
+				</div>
+			</section>
+		</aside>
+	</div>
+</div>
+</main>
+<script src="cms.js"></script>
+</body>
+</html>
