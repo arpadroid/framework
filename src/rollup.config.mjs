@@ -1,7 +1,7 @@
 import path from 'path';
-import copy from 'recursive-copy';
+import { cp, rm } from 'fs/promises';
 import { getBuild, getAllDependencies } from '@arpadroid/module';
-import { existsSync, rmSync } from 'fs';
+import { existsSync } from 'fs';
 const { build = {}, plugins, project } = getBuild('framework') || {};
 
 Array.isArray(plugins) &&
@@ -11,16 +11,16 @@ Array.isArray(plugins) &&
             if (!project?.path) return;
             const typesPath = path.join(project.path, 'dist', '@types');
             if (existsSync(typesPath)) {
-                await rmSync(typesPath, { recursive: true, force: true });
+                await rm(typesPath, { recursive: true, force: true });
             }
             const deps = await getAllDependencies(project);
-            deps.forEach(async dep => {
-                const depTypesPath = path.join(dep.path, 'dist', '@types');
-                if (!existsSync(depTypesPath)) return;
-                copy(depTypesPath, path.join(typesPath, dep.name), error => {
-                    error && console.error('Copy failed', error);
-                });
-            });
+            await Promise.all(
+                deps.map(dep => {
+                    const depTypesPath = path.join(dep.path, 'dist', '@types');
+                    if (!existsSync(depTypesPath)) return;
+                    return cp(depTypesPath, path.join(typesPath, dep.name), { recursive: true });
+                })
+            );
         }
     });
 export default build;
