@@ -9,7 +9,7 @@ unrelated worktree changes.
 
 ## 1. Documentation
 
-- [ ] README accurately describes the package and its current scope. For the format, follow conventions, iconography and style used in the existing readme in the signals project (signals/README.md).
+- [ ] README accurately describes the package and its current scope. For the format, follow conventions, links, table of contents, iconography, and style used in the existing readme in the signals project (signals/README.md).
 - [ ] Name, version, badges, runtime requirements, and links are correct.
 - [ ] Installation and examples are copied from or exercised against the actual package being published.
 - [ ] Public exports, subpaths, types, CSS, assets, peer dependencies, module format,
@@ -28,7 +28,7 @@ unrelated worktree changes.
       every declared target resolves on disk after a build.
 - [ ] Runtime dependencies, peer dependencies, and dev dependencies are
       classified correctly. Consumer-visible behavior must not rely on dev-only packages.
-- [ ] Internal dependencies use publishable version ranges, not `file:../...`,
+- [ ] Internal dependencies use publishable version ranges, not `file:../...`, however do not touch the @arpadroid/module dependency for now.
       including dependencies present only in `devDependencies` or `peerDependencies`.
 - [ ] Dependency graphs and intentional cycles are documented. A build-tool cycle
       is acceptable only when the build package is dev-only and does not affect runtime installation.
