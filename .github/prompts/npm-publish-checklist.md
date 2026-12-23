@@ -21,7 +21,7 @@ unrelated worktree changes.
 - [ ] CHANGELOG and LICENSE are current and match the release version.
 
 ## 2. package.json
-- [ ] Scripts include at least clean, build, lint, test, and check:types commands, if missing implement them using the module's package arpadroid-* scripts or similar.
+- [ ] Scripts include at least clean (e.g. `arpadroid-clean`), build, lint (e.g. `arpadroid-lint src`), test, and check:types commands, if missing implement them using the module's package arpadroid-* scripts or similar.
 - [ ] Name, version, description, license, repository, homepage, and keywords
       are correct.
 - [ ] `exports`, `main`, `types`, CLI, and custom-element entry points exist and
@@ -106,7 +106,6 @@ workspace links or the package repository as the current working directory.
 - [ ] Review dependency security and licensing concerns, including the audit result and
       known exceptions.
 - [ ] Ensure CI and `prepublishOnly` enforce the same build, type, lint, and test gates.
-- [ ] Verify registry scope, access, 2FA, dist-tag, and provenance.
 - [ ] Confirm `npm publish --dry-run` successfully executes all lifecycle scripts and
       that authentication warnings are the only incomplete registry checks.
 - [ ] Create the corresponding Git tag and release notes.
