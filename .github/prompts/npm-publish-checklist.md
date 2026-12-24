@@ -21,6 +21,7 @@ unrelated worktree changes.
 - [ ] CHANGELOG and LICENSE are current and match the release version.
 
 ## 2. package.json
+- [ ] If it's the first published version, start at 0.0.1. Otherwise bump correctly.
 - [ ] Scripts include at least clean (e.g. `arpadroid-clean`), build, lint (e.g. `arpadroid-lint src`), test, and check:types commands, if missing implement them using the module's package arpadroid-* scripts or similar. Do not create a custom clean script, if arpadroid-clean fails then install the project again.
 - [ ] Name, version, description, license, repository, homepage, and keywords
       are correct.
