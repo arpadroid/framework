@@ -4,6 +4,7 @@
     "description": "The whole collection of arpadroid's modules in one package.",
     "main": "index.js",
     "exports": {
+        "./arpadroid.config": "./src/arpadroid.config.js",
         ".": {
             "types": "./dist/@types/types.compiled.d.ts",
             "import": "./dist/arpadroid-framework.js"
@@ -49,28 +50,26 @@
         "yargs": "^18.2.1"
     },
     "devDependencies": {
-        "@babel/preset-env": "^8.1.5",
-        "@types/yargs": "^17.0.35"
-    },
-    "peerDependencies": {
         "@arpadroid/application": "file:../application",
-        "@arpadroid/context": "file:../context",
+        "@arpadroid/context": "^0.0.2",
         "@arpadroid/forms": "file:../forms",
         "@arpadroid/gallery": "file:../gallery",
-        "@arpadroid/i18n": "file:../i18n",
+        "@arpadroid/i18n": "^1.0.8",
         "@arpadroid/list-manager": "file:../list-manager",
-        "@arpadroid/lists": "file:../lists",
-        "@arpadroid/logger": "file:../logger",
-        "@arpadroid/messages": "file:../messages",
+        "@arpadroid/lists": "^0.0.1",
+        "@arpadroid/logger": "^0.0.2",
+        "@arpadroid/messages": "^1.0.0",
         "@arpadroid/module": "file:../module",
         "@arpadroid/navigation": "file:../navigation",
         "@arpadroid/resources": "file:../resources",
-        "@arpadroid/services": "file:../services",
-        "@arpadroid/signals": "file:../signals",
-        "@arpadroid/style-bun": "file:../style-bun",
-        "@arpadroid/tools": "file:../tools",
-        "@arpadroid/tools-iso": "file:../tools-iso",
-        "@arpadroid/tools-node": "file:../tools-node",
-        "@arpadroid/ui": "file:../ui"
+        "@arpadroid/services": "^0.0.2",
+        "@arpadroid/signals": "^0.0.2",
+        "@arpadroid/style-bun": "^0.0.2",
+        "@arpadroid/tools": "^0.1.2",
+        "@arpadroid/tools-iso": "^0.0.4",
+        "@arpadroid/tools-node": "^0.0.2",
+        "@arpadroid/ui": "^0.0.2",
+        "@babel/preset-env": "^8.1.5",
+        "@types/yargs": "^17.0.35"
     }
 }
