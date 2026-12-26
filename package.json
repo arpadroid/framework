@@ -1,10 +1,14 @@
 {
     "name": "@arpadroid/framework",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "The whole collection of arpadroid's modules in one package.",
-    "main": "index.js",
+    "main": "./dist/arpadroid-framework.js",
     "exports": {
-        "./arpadroid.config": "./src/arpadroid.config.js",
+        "./arpadroid.config": {
+            "types": "./src/arpadroid.config.d.ts",
+            "import": "./src/arpadroid.config.js"
+        },
+        "./dist/themes/*": "./dist/themes/*",
         ".": {
             "types": "./dist/@types/types.compiled.d.ts",
             "import": "./dist/arpadroid-framework.js"
@@ -12,6 +16,33 @@
     },
     "types": "./dist/@types/types.compiled.d.ts",
     "type": "module",
+    "sideEffects": true,
+    "files": [
+        "dist/arpadroid-framework.js",
+        "dist/@types",
+        "!dist/@types/**/*.js",
+        "!dist/@types/**/*.mjs",
+        "!dist/@types/**/*.test.*",
+        "!dist/@types/**/*.stories.*",
+        "!dist/@types/**/test/**",
+        "!dist/@types/**/tests/**",
+        "!dist/@types/**/mockData/**",
+        "!dist/@types/**/stories/**",
+        "!dist/@types/**/stories",
+        "!dist/@types/mockData",
+        "!dist/@types/themes",
+        "!dist/@types/arpadroid.config.*",
+        "!dist/@types/rollup.config.*",
+        "dist/i18n",
+        "dist/themes",
+        "src/arpadroid.config.js",
+        "src/arpadroid.config.d.ts",
+        "src/themes",
+        "custom-elements.json",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
     "scripts": {
         "build:project": "node ./scripts/build-project.js",
         "test": "arpadroid-test --storybook --jest",
@@ -29,7 +60,16 @@
         "dev": "arpadroid-build --watch --storybook",
         "d": "arpadroid-build --watch --storybook --slim",
         "build": "arpadroid-build",
-        "check:types": "arpadroid-check-types"
+        "lint": "arpadroid-lint src",
+        "check:types": "arpadroid-check-types",
+        "prepublishOnly": "npm run clean && npm install --dry-run=false && npm run build && npm run check:types && npm run lint && npm test"
+    },
+    "engines": {
+        "node": ">=22.22.0",
+        "npm": ">=10.9.3"
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "repository": {
         "type": "git",
@@ -49,27 +89,51 @@
     "dependencies": {
         "yargs": "^18.2.1"
     },
+    "peerDependencies": {
+        "@arpadroid/application": "^1.1.0",
+        "@arpadroid/context": "^1.1.0",
+        "@arpadroid/forms": "^1.1.0",
+        "@arpadroid/gallery": "^1.1.0",
+        "@arpadroid/i18n": "^1.1.0",
+        "@arpadroid/list-manager": "^1.1.0",
+        "@arpadroid/lists": "^1.1.0",
+        "@arpadroid/logger": "^1.1.0",
+        "@arpadroid/messages": "^1.1.0",
+        "@arpadroid/module": "^1.1.0",
+        "@arpadroid/navigation": "^1.1.0",
+        "@arpadroid/resources": "^1.1.0",
+        "@arpadroid/services": "^1.1.0",
+        "@arpadroid/signals": "^1.1.0",
+        "@arpadroid/style-bun": "^1.1.0",
+        "@arpadroid/tools": "^1.1.0",
+        "@arpadroid/tools-iso": "^1.1.0",
+        "@arpadroid/tools-node": "^1.1.0",
+        "@arpadroid/ui": "^1.1.0"
+    },
     "devDependencies": {
-        "@arpadroid/application": "file:../application",
-        "@arpadroid/context": "^0.0.3",
-        "@arpadroid/forms": "file:../forms",
-        "@arpadroid/gallery": "file:../gallery",
-        "@arpadroid/i18n": "^1.0.8",
-        "@arpadroid/list-manager": "file:../list-manager",
-        "@arpadroid/lists": "^0.0.1",
-        "@arpadroid/logger": "^0.0.2",
-        "@arpadroid/messages": "^1.0.0",
         "@arpadroid/module": "file:../module",
-        "@arpadroid/navigation": "^0.0.1",
-        "@arpadroid/resources": "^0.0.2",
-        "@arpadroid/services": "^0.0.2",
-        "@arpadroid/signals": "^0.0.2",
-        "@arpadroid/style-bun": "^0.0.2",
-        "@arpadroid/tools": "^0.1.2",
-        "@arpadroid/tools-iso": "^0.0.4",
-        "@arpadroid/tools-node": "^0.0.2",
-        "@arpadroid/ui": "^0.0.2",
+        "@arpadroid/application": "^1.1.0",
+        "@arpadroid/context": "^1.1.0",
+        "@arpadroid/forms": "^1.1.0",
+        "@arpadroid/gallery": "^1.1.0",
+        "@arpadroid/i18n": "^1.1.0",
+        "@arpadroid/list-manager": "^1.1.0",
+        "@arpadroid/lists": "^1.1.0",
+        "@arpadroid/logger": "^1.1.0",
+        "@arpadroid/messages": "^1.1.0",
+        "@arpadroid/navigation": "^1.1.0",
+        "@arpadroid/resources": "^1.1.0",
+        "@arpadroid/services": "^1.1.0",
+        "@arpadroid/signals": "^1.1.0",
+        "@arpadroid/style-bun": "^1.1.0",
+        "@arpadroid/tools": "^1.1.0",
+        "@arpadroid/tools-iso": "^1.1.0",
+        "@arpadroid/tools-node": "^1.1.0",
+        "@arpadroid/ui": "^1.1.0",
         "@babel/preset-env": "^8.1.5",
         "@types/yargs": "^17.0.35"
+    },
+    "allowScripts": {
+        "file:../../../module": true
     }
 }

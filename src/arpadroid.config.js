@@ -6,20 +6,15 @@
  * @typedef {import('@arpadroid/module').ProjectTestSuiteResponseType} ProjectTestSuiteResponseType
  */
 
-import { getAllDependencies, getProject } from '@arpadroid/module';
+import { getAllDependencies } from '@arpadroid/module';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs';
 
 const argv = /** @type {Record<string, any>} */ (yargs(hideBin(process.argv)).argv);
 const PROJECT_NAME = argv.project ?? process.env.project;
 
-const project = getProject();
-const deps = (project && (await getAllDependencies(project))) || [];
+/** @type {string[]} */
 const stories = [];
-for (const dep of deps) {
-    const conf = await dep.project?.getConfig();
-    conf?.buildType === 'uiComponent' && stories.push(dep.path);
-}
 
 /** @type {BuildConfigType} */
 const config = {
@@ -65,6 +60,7 @@ const config = {
                 success: true
             };
             if (!jest) return response;
+            const deps = project && (await getAllDependencies(project)) || [];
             for (const dep of deps) {
                 if (PROJECT_NAME && dep.name !== PROJECT_NAME) continue;
 
