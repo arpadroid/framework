@@ -6,15 +6,34 @@
  * @typedef {import('@arpadroid/module').ProjectTestSuiteResponseType} ProjectTestSuiteResponseType
  */
 
-import { getAllDependencies } from '@arpadroid/module';
+import { getAllDependencies, getDependencies, getProject } from '@arpadroid/module';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs';
 
 const argv = /** @type {Record<string, any>} */ (yargs(hideBin(process.argv)).argv);
 const PROJECT_NAME = argv.project ?? process.env.project;
 
+const dependencyNames = [
+    'tools',
+    'i18n',
+    'ui',
+    'context',
+    'services',
+    'resources',
+    'lists',
+    'list-manager',
+    'messages',
+    'navigation',
+    'forms',
+    'gallery',
+    'application'
+];
+const project = getProject();
+const dependencies = project ? getDependencies(project, { includeConfigDeps: true }) : [];
 /** @type {string[]} */
-const stories = [];
+const stories = dependencies
+    .filter(dep => dependencyNames.includes(dep.name))
+    .map(dep => dep.path);
 
 /** @type {BuildConfigType} */
 const config = {
@@ -30,21 +49,7 @@ const config = {
         stories
     },
     storybook_port: 6007,
-    deps: [
-        'tools',
-        'i18n',
-        'ui',
-        'context',
-        'services',
-        'resources',
-        'lists',
-        'list-manager',
-        'messages',
-        'navigation',
-        'forms',
-        'gallery',
-        'application'
-    ],
+    deps: dependencyNames,
     hooks: {
         /**
          * Runs tests for the project and its dependencies.
