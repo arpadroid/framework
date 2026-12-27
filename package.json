@@ -55,14 +55,14 @@
         "w": "npm run t -- --watch",
         "clean": "arpadroid-clean",
         "clean:projects": "arpadroid-clean-projects",
-        "install:projects": "node ./scripts/install-projects.mjs",
-        "update:projects": "node ./scripts/update-projects.mjs",
+        "install:projects": "arpadroid-install-projects",
+        "update:projects": "arpadroid-update-projects",
         "dev": "arpadroid-build --watch --storybook",
         "d": "arpadroid-build --watch --storybook --slim",
         "build": "arpadroid-build",
         "lint": "arpadroid-lint src",
         "check:types": "arpadroid-check-types",
-        "prepublishOnly": "npm run clean && npm install --dry-run=false && npm run build && npm run check:types && npm run lint && npm test"
+        "prepublishOnly": "arpadroid-prepublish"
     },
     "engines": {
         "node": ">=22.22.0",
