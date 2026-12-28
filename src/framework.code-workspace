@@ -67,6 +67,21 @@
         {
             "name": "ui",
             "path": "../../ui"
+        },
+        {
+            "path": "../../signals"
+        },
+        {
+            "path": "../../tools-node"
+        },
+        {
+            "path": "../../tools-iso"
+        },
+        {
+            "path": "../../logger"
+        },
+        {
+            "path": "../../list-manager"
         }
     ],
     "settings": {
