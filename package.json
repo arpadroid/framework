@@ -1,13 +1,15 @@
 {
     "name": "@arpadroid/framework",
     "version": "1.1.0",
-    "description": "The whole collection of arpadroid's modules in one package.",
+    "description": "A browser-ready bundle of the Arpadroid component ecosystem with TypeScript declarations, themes, translations, and custom-element metadata.",
     "main": "./dist/arpadroid-framework.js",
     "exports": {
         "./arpadroid.config": {
-            "types": "./src/arpadroid.config.d.ts",
+            "types": "./dist/@types/arpadroid.config.d.ts",
             "import": "./src/arpadroid.config.js"
         },
+        "./custom-elements.json": "./custom-elements.json",
+        "./dist/i18n/*": "./dist/i18n/*",
         "./dist/themes/*": "./dist/themes/*",
         ".": {
             "types": "./dist/@types/types.compiled.d.ts",
@@ -31,20 +33,16 @@
         "!dist/@types/**/stories",
         "!dist/@types/mockData",
         "!dist/@types/themes",
-        "!dist/@types/arpadroid.config.*",
         "!dist/@types/rollup.config.*",
         "dist/i18n",
         "dist/themes",
         "src/arpadroid.config.js",
-        "src/arpadroid.config.d.ts",
-        "src/themes",
         "custom-elements.json",
         "README.md",
         "CHANGELOG.md",
         "LICENSE"
     ],
     "scripts": {
-        "build:project": "node ./scripts/build-project.js",
         "test": "arpadroid-test --storybook --jest",
         "test:jest": "arpadroid-test --jest",
         "t:j": "npm run test:jest -- --slim",
@@ -77,8 +75,12 @@
     },
     "keywords": [
         "arpadroid",
-        "package",
-        "manager"
+        "web-components",
+        "custom-elements",
+        "ui-framework",
+        "typescript",
+        "themes",
+        "i18n"
     ],
     "author": "Andres Vaquero / @arpadroid",
     "license": "MIT",
