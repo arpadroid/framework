@@ -29,7 +29,7 @@ const dependencyNames = [
     'application'
 ];
 const project = getProject();
-const dependencies = project ? getDependencies(project, { includeConfigDeps: true }) : [];
+const dependencies = project ? getDependencies(project) : [];
 /** @type {string[]} */
 const stories = dependencies
     .filter(dep => dependencyNames.includes(dep.name))
@@ -50,6 +50,7 @@ const config = {
     },
     storybook_port: 6007,
     deps: dependencyNames,
+    external: [],
     hooks: {
         /**
          * Runs tests for the project and its dependencies.

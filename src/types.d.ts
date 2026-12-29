@@ -7,6 +7,7 @@ export * from '@arpadroid/gallery';
 export * from '@arpadroid/context';
 export * from '@arpadroid/forms';
 export * from '@arpadroid/lists';
+export * from '@arpadroid/list-manager';
+export * from '@arpadroid/messages';
 export * from '@arpadroid/services';
 export * from '@arpadroid/resources';
-export * from '@arpadroid/lists';
