@@ -1,3 +1,4 @@
+/* eslint-disable security/detect-non-literal-fs-filename */
 import path from 'path';
 import { cp, rm } from 'fs/promises';
 import { getBuild, getAllDependencies } from '@arpadroid/module';
