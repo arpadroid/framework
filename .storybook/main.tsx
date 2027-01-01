@@ -1,5 +1,5 @@
 import type { DependencyPointerType } from '@arpadroid/module';
-import MainConfig, { getReadmeStoryPath } from '@arpadroid/module/storybook/main';
+import MainConfig, { getDocumentationStoryPaths } from '@arpadroid/module/storybook/main';
 import { getAllDependencies, getProject } from '@arpadroid/module';
 import { existsSync, globSync, realpathSync } from 'fs';
 import { basename, join, relative } from 'path';
@@ -38,8 +38,7 @@ const config = (async () => {
     await project.promise;
 
     existsSync(distPath) && staticDirs.push(distPath);
-    const mainReadmePath = getReadmeStoryPath(project);
-    if (mainReadmePath) stories.push(relative(configDir, mainReadmePath));
+    stories.push(...getDocumentationStoryPaths(project).map(path => relative(configDir, path)));
     if (project.name !== 'framework' && existsSync(srcPath)) {
         stories.push(getStoryPath(mainProjectPath));
     }
@@ -48,8 +47,7 @@ const config = (async () => {
     for (const dep of deps) {
         const depProject = dep?.project;
         if (!depProject) continue;
-        const readmePath = getReadmeStoryPath(depProject);
-        if (readmePath) stories.push(relative(configDir, readmePath));
+        stories.push(...getDocumentationStoryPaths(depProject).map(path => relative(configDir, path)));
         const config = await depProject.getBuildConfig();
         if (config.buildType !== 'uiComponent') continue;
         stories.push(getStoryPath(dep.path));
