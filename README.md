@@ -11,15 +11,15 @@
 <details class="toc">
 <summary><strong>📑 Table Of Contents</strong></summary>
 
-- [Features](#features)
+- [Features](#-features)
 - [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Browser Examples](#browser-examples)
-- [Exports](#exports)
-- [Runtime And Dependencies](#runtime-and-dependencies)
+- [Quick Start](#-quick-start)
+- [Browser Examples](#-browser-examples)
+- [Exports](#-exports)
+- [Runtime And Dependencies](#-runtime-and-dependencies)
 - [Development](#development)
 - [Contributing](#contributing)
-- [License](#license)
+- [License](#-license)
 
 </details>
 
