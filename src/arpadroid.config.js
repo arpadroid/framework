@@ -31,9 +31,7 @@ const dependencyNames = [
 const project = getProject();
 const dependencies = project ? getDependencies(project) : [];
 /** @type {string[]} */
-const stories = dependencies
-    .filter(dep => dependencyNames.includes(dep.name))
-    .map(dep => dep.path);
+const stories = dependencies.filter(dep => dependencyNames.includes(dep.name)).map(dep => dep.path);
 
 /** @type {BuildConfigType} */
 const config = {
@@ -66,7 +64,7 @@ const config = {
                 success: true
             };
             if (!jest) return response;
-            const deps = project && (await getAllDependencies(project)) || [];
+            const deps = (project && (await getAllDependencies(project))) || [];
             for (const dep of deps) {
                 if (PROJECT_NAME && dep.name !== PROJECT_NAME) continue;
 

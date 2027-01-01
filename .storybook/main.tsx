@@ -1,5 +1,5 @@
 import type { DependencyPointerType } from '@arpadroid/module';
-import MainConfig from '@arpadroid/module/storybook/main';
+import MainConfig, { getReadmeStoryPath } from '@arpadroid/module/storybook/main';
 import { getAllDependencies, getProject } from '@arpadroid/module';
 import { existsSync, globSync, realpathSync } from 'fs';
 import { basename, join, relative } from 'path';
@@ -17,36 +17,42 @@ function hasStories(packagePath: string): boolean {
     return existsSync(packagePath) && globSync(join(packagePath, pattern)).length > 0;
 }
 
-function getStoryPath(packagePath: string): string {
+function getSourceRoot(packagePath: string): string {
     const installedPath = existsSync(packagePath) ? realpathSync(packagePath) : packagePath;
     const workspacePath = join(projectPath, '..', basename(installedPath));
-    const sourceRoot = hasStories(installedPath) ? installedPath : workspacePath;
-    return relative(configDir, join(sourceRoot, pattern));
+    return hasStories(installedPath) ? installedPath : workspacePath;
+}
+
+function getStoryPath(packagePath: string): string {
+    return relative(configDir, join(getSourceRoot(packagePath), pattern));
 }
 
 const config = (async () => {
     const stories = [];
     const staticDirs = [];
     const path = join(projectPath, 'node_modules', '@arpadroid');
-    const mainProjectPath = getStoryPath(join(path, project.name));
+    const mainProjectPath = join(path, project.name);
     const distPath = join(projectPath, 'dist');
     const srcPath = join(projectPath, 'src');
 
     await project.promise;
 
     existsSync(distPath) && staticDirs.push(distPath);
+    const mainReadmePath = getReadmeStoryPath(project);
+    if (mainReadmePath) stories.push(relative(configDir, mainReadmePath));
     if (project.name !== 'framework' && existsSync(srcPath)) {
-        stories.push(mainProjectPath);
+        stories.push(getStoryPath(mainProjectPath));
     }
 
     let deps: DependencyPointerType[] = (await getAllDependencies(project)) || [];
     for (const dep of deps) {
         const depProject = dep?.project;
-        if (!depProject || dep.name === 'module') continue;
+        if (!depProject) continue;
+        const readmePath = getReadmeStoryPath(depProject);
+        if (readmePath) stories.push(relative(configDir, readmePath));
         const config = await depProject.getBuildConfig();
         if (config.buildType !== 'uiComponent') continue;
-        const depPath = getStoryPath(dep.path);
-        stories.push(depPath);
+        stories.push(getStoryPath(dep.path));
     }
 
     return { ...MainConfig, stories, staticDirs };

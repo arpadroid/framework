@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Framework Demo</title>
+        <link id="i18n-link" rel="preload" href="../../dist/i18n/en.json" as="fetch" type="application/json" crossorigin="" />
+        <link rel="stylesheet" href="../../dist/material-symbols/outlined.css" />
+        <link rel="stylesheet" href="../../dist/themes/default/default.bundled.final.css" />
+
+        <!-- Optional themes can be enabled when the application switches modes. -->
+        <link id="mobile-styles" rel="stylesheet" href="../../dist/themes/mobile/mobile.bundled.final.css" disabled />
+        <link id="dark-styles" rel="stylesheet" href="../../dist/themes/dark/dark.bundled.final.css" disabled />
+
+        <script type="module" src="../../dist/arpadroid-framework.js"></script>
+        <script type="module" src="./demoLoginForm.js"></script>
+    </head>
+    <body>
+        <style>
+            .arpadroid-demo {
+                display: flex;
+                flex-direction: column;
+                max-width: 800px;
+                margin: auto;
+                width: 100%;
+                align-items: center;
+                padding: 3rem;
+            }
+
+            .example {
+                width: 100%;
+            }
+        </style>
+        <div class="arpadroid-demo">
+            <div class="example">
+                <arpa-form id="my-form">
+                    <arpa-zone name="title">Title</arpa-zone>
+                    <text-field required id="nickname" label="Name" max-length="10"></text-field>
+                </arpa-form>
+                <script type="module">
+                    const form = document.getElementById('my-form');
+                    form.onSubmit(payload => {
+                        console.log('✅ Form submitted', payload);
+                    });
+                    const textField = form.getField('nickname');
+                    textField.on('change', (value, field, event) => {
+                        console.log('✏️ Text field value changed', { value, field, event });
+                    });
+                </script>
+            </div>
+
+            <div class="example">
+                <login-form></login-form>
+            </div>
+
+            <div class="example">
+                <arpa-button icon="dialogs">
+                    Do the thing
+                    <confirm-dialog title="Are you sure?">
+                    </confirm-dialog>
+                </arpa-button>
+            </div>
+        </div>
+    </body>
+</html>
